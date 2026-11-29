@@ -46,19 +46,12 @@ you had to search the code, add one line `- <fact> → \`path\`` there. So the n
 again. Every `brieflet init` keeps those lines but drops ones whose file is gone, duplicates and secret-looking text
 (max 60 lines).
 
-## PR bot
+## Update the docs in a branch
 
-Keeps the brief up to date in every pull request, with the local model on your own runner ($0):
-
-1. A [self-hosted runner](https://docs.github.com/actions/hosting-your-own-runners) with Ollama and Python 3.10+
-   (`python3-venv`), label `brieflet`: [`examples/install-runner.sh`](examples/install-runner.sh) sets one up.
-2. Copy [`examples/brieflet-pr.yml`](examples/brieflet-pr.yml) to `.github/workflows/` in your repo.
-3. Open a PR. The bot adds one commit, `docs: update AI context [brieflet]`, with only Brieflet's own files
-   (`AI_CONTEXT.md`, the diagram, decision records, `LEARNED.md`; `CLAUDE.md` only if you have none).
-   Its own commit doesn't trigger it again.
-
-Same thing by hand on a checked-out branch: `python -m brieflet pr . --push-to my-branch`.
-A self-hosted runner runs the workflow from the PR, so use it on a private repo or keep the fork check in the example.
+`python -m brieflet pr .` on a checked-out branch writes the brief and adds one commit,
+`docs: update AI context [brieflet]`, with only Brieflet's own files (`AI_CONTEXT.md`, the diagram, decision
+records, `LEARNED.md`; `CLAUDE.md` only if you have none). `--push-to BRANCH` pushes it. If the last commit is
+already Brieflet's, it does nothing. Run it before you open a pull request, or from your own CI.
 
 ## Benchmark
 
