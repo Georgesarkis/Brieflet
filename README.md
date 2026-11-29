@@ -7,13 +7,52 @@ First measurement (22 Nov 2026, eShop, Claude Sonnet, 3 questions × 2 runs): **
 158k with no docs and 343k with a raw Graphify code graph**, 30 s vs 54 s. Small sample: the benchmark in
 [`bench/`](bench/) exists to test this properly, including answer quality.
 
+## Quick start
+
+You need [Ollama](https://ollama.com) running on your machine with the two default models (one time, ~6 GB):
+
+```
+ollama pull qwen3.5:9b
+ollama pull hf.co/prism-ml/Bonsai-27B-gguf:Q1_0
+```
+
+Then pick **one** way to run Brieflet, from inside the repo you want documented:
+
+**Docker** (nothing else to install):
+
+```
+docker run --rm -v "$PWD:/repo" --user "$(id -u):$(id -g)" --add-host=host.docker.internal:host-gateway ghcr.io/georgesarkis/brieflet
+```
+
+**pipx** (a `brieflet` command on your PATH, Python 3.10+):
+
+```
+pipx install git+https://github.com/Georgesarkis/Brieflet
+brieflet init
+```
+
+**From source:**
+
+```
+git clone https://github.com/Georgesarkis/Brieflet && cd Brieflet
+pip install .
+brieflet init path/to/repo
+```
+
+That's it: commit the new files (`AI_CONTEXT.md`, `CLAUDE.md`, `DECISIONS.md`, `LEARNED.md`, `docs/`) and your AI
+assistant reads them first.
+
 ## Use
 
 ```
-pip install requests pyyaml
-python -m brieflet init path/to/repo --plan            # what it will do, calls no model
-python -m brieflet init path/to/repo                   # local Ollama ($0): qwen3.5:9b labels, Bonsai 27B writes
+brieflet init [repo] --plan        # what it will do, calls no model
+brieflet init [repo]               # write the docs (repo = current folder if left out)
+brieflet init [repo] --out DIR     # write somewhere else
+brieflet init --small-model qwen3.5:9b --write-model qwen3.5:9b   # other Ollama models
 ```
+
+With Docker, add the same arguments after the image name, e.g. `... ghcr.io/georgesarkis/brieflet init --plan`.
+Ollama somewhere else: set `OLLAMA_URL` (Docker: `-e OLLAMA_URL=http://my-gpu-box:11434`).
 
 Local-first: the docs are written by a model on your own machine ([Ollama](https://ollama.com)), free, and your
 code never leaves it. Other model backends plug in through the `brieflet.llm_backends` entry point group
@@ -48,7 +87,7 @@ again. Every `brieflet init` keeps those lines but drops ones whose file is gone
 
 ## Update the docs in a branch
 
-`python -m brieflet pr .` on a checked-out branch writes the brief and adds one commit,
+`brieflet pr` on a checked-out branch writes the brief and adds one commit,
 `docs: update AI context [brieflet]`, with only Brieflet's own files (`AI_CONTEXT.md`, the diagram, decision
 records, `LEARNED.md`; `CLAUDE.md` only if you have none). `--push-to BRANCH` pushes it. If the last commit is
 already Brieflet's, it does nothing. Run it before you open a pull request, or from your own CI.
