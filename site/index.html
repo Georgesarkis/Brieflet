@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brieflet: AI context docs for your codebase, written by a local model</title>
+<meta name="description" content="Brieflet writes AI_CONTEXT.md, CLAUDE.md, a component diagram and decision records for any repo with a local model (Ollama, $0), so Claude and other AI assistants read less code and answer faster.">
+<link rel="canonical" href="https://georgesarkis.github.io/Brieflet/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#05080f">
+<meta name="author" content="Georgesarkis">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brieflet">
+<meta property="og:title" content="Brieflet: give your AI the short version of your code">
+<meta property="og:description" content="Open-source CLI. A local model writes AI_CONTEXT.md, a component diagram and decision records for your repo, so AI assistants dig through less code.">
+<meta property="og:url" content="https://georgesarkis.github.io/Brieflet/">
+<meta property="og:image" content="https://georgesarkis.github.io/Brieflet/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brieflet: give your AI the short version of your code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brieflet: give your AI the short version of your code">
+<meta name="twitter:description" content="A local model writes AI_CONTEXT.md, a component diagram and decision records for your repo. $0, your code never leaves your machine.">
+<meta name="twitter:image" content="https://georgesarkis.github.io/Brieflet/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..600&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Brieflet",
+      "url": "https://georgesarkis.github.io/Brieflet/",
+      "description": "Open-source CLI that writes AI_CONTEXT.md, CLAUDE.md, a component diagram and architecture decision records for a code repository with a local model, so AI coding assistants read fewer tokens.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows (Docker or Python 3.10+)",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "softwareVersion": "0.1.0",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "codeRepository": "https://github.com/Georgesarkis/Brieflet",
+      "author": { "@type": "Person", "name": "Georgesarkis", "url": "https://github.com/Georgesarkis" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Does my code leave my machine?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Brieflet reads your repo with git and writes the docs with a model in Ollama on your own computer. Nothing is uploaded and it costs $0." } },
+        { "@type": "Question", "name": "Which languages does Brieflet support?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Any. The component diagram comes from the code: .NET Aspire AppHosts, package manifests (npm, Python, Go, Cargo, Maven, Gradle, csproj, Composer, Gemfile), Docker Compose, Dockerfiles and entry points. Big monorepos are grouped into 15 boxes." } },
+        { "@type": "Question", "name": "Which AI assistants use the docs?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Claude Code reads CLAUDE.md, which points to AI_CONTEXT.md first. Any assistant that reads Markdown in the repo (Cursor, GitHub Copilot, Codex and others) can use AI_CONTEXT.md the same way." } },
+        { "@type": "Question", "name": "Do I need a GPU?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A GPU with about 8 GB makes it quick (seconds per call). Ollama also runs on a CPU, only slower. You can point Brieflet at Ollama on another machine with OLLAMA_URL." } },
+        { "@type": "Question", "name": "How is Brieflet different from a code graph tool?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Code graph tools give the assistant a big index to search. Brieflet gives it a short written brief to read first. In our benchmark the code graph setups used more tokens per good answer than no docs at all, and Brieflet used fewer." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+html, body { background: #05080f !important; color: #f4f7fb; }
+:root {
+  --bg: #05080f;
+  --bg-2: #0a1120;
+  --card: #0c1526;
+  --ink: #f4f7fb;
+  --muted: #8c97ab;
+  --faint: #5d6880;
+  --line: rgba(244, 247, 251, 0.10);
+  --line-2: rgba(244, 247, 251, 0.18);
+  --sky: #5bc8ff;
+  --coral: #ff6b5b;
+  --amber: #ffb547;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter: clamp(20px, 4vw, 64px);
+  --max: 1160px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  font-family: var(--sans); font-size: 16px; line-height: 1.55; letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+::selection { background: rgba(91, 200, 255, 0.3); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* grain */
+.grain { position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* header */
+.header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; padding: 18px var(--gutter); transition: background .3s, border-color .3s, backdrop-filter .3s;
+  border-bottom: 1px solid transparent; }
+.header.scrolled { background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
+.logo { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-weight: 600; font-size: 17px; letter-spacing: -0.03em; }
+.logo svg { width: 28px; height: 28px; }
+.logo span em { font-style: normal; color: var(--sky); }
+.nav { display: flex; gap: 6px; justify-self: center; }
+.nav a { height: 38px; display: inline-flex; align-items: center; padding: 0 15px; border-radius: 7px; font-size: 14px; color: #d4dbe7;
+  border: 1px solid transparent; transition: border-color .25s, background .25s, color .25s; }
+.nav a:hover { border-color: var(--line-2); background: rgba(244, 247, 251, 0.04); color: #fff; }
+.header-right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.burger { display: none; width: 42px; height: 42px; border-radius: 7px; border: 1px solid var(--line-2); place-items: center; }
+.burger i { display: block; width: 16px; height: 1.5px; background: #fff; margin: 2.5px 0; transition: transform .25s, opacity .2s; }
+body.menu-open .burger i:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+body.menu-open .burger i:nth-child(2) { opacity: 0; }
+body.menu-open .burger i:nth-child(3) { transform: translateY(-4px) rotate(-45deg); }
+
+/* buttons */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 42px; padding: 0 18px; border-radius: 7px; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap;
+  transition: background .35s, border-color .35s, box-shadow .35s, transform .15s; }
+.btn:active { transform: scale(0.97); }
+.btn::after { content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-130%);
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.45) 48%, transparent 76%); transition: transform .65s ease; }
+.btn:hover::after { transform: translateX(130%); }
+.btn-solid { color: #0b1424; border: 1px solid #fff; background: linear-gradient(180deg, #ffffff 0%, #eef2f8 48%, #d3dbe8 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95); }
+.btn-solid:hover { box-shadow: inset 0 1px 0 #fff, 0 0 24px rgba(91, 200, 255, .35), 0 8px 18px rgba(255,255,255,.1); }
+.btn-ghost { color: #fff; border: 1px solid rgba(198, 210, 230, .45);
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(0,0,0,.45) 50%, rgba(91,200,255,.08));
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.btn-ghost:hover { border-color: rgba(200, 230, 255, .8); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 22px rgba(91,200,255,.22); }
+.btn svg { width: 16px; height: 16px; }
+
+/* hero */
+.hero { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
+#flow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,8,15,.35) 0%, rgba(5,8,15,0) 22%, rgba(5,8,15,0) 42%, rgba(5,8,15,.86) 72%, #05080f 100%); }
+.hero-copy { position: relative; z-index: 2; align-self: end; text-align: center; display: flex; flex-direction: column; align-items: center;
+  padding: 120px var(--gutter) 56px; max-width: 980px; margin: 0 auto; width: 100%; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 6px; font-size: 12.5px; color: #e9eef6;
+  background: linear-gradient(90deg, rgba(91,200,255,.22) 0%, rgba(19,42,77,.65) 55%, rgba(5,8,15,.4) 100%); border: 1px solid rgba(91,200,255,.25);
+  margin-bottom: 24px; }
+.badge b { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px rgba(255,181,71,.7); }
+h1 { font-weight: 500; font-size: clamp(38px, 6.4vw, 84px); line-height: 1.04; letter-spacing: -0.045em; }
+h1 .line { display: block; overflow: hidden; padding: 0.04em 0.12em 0.12em; }
+@media (min-width: 901px) { h1 .line { white-space: nowrap; } }
+h1 .line > span { display: inline-block; }
+h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.1em; letter-spacing: -0.02em; color: #9fb0c8; }
+.lede { max-width: 540px; margin-top: 22px; color: var(--muted); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; }
+.lede code { font-family: var(--mono); font-size: .86em; color: #cfe9ff; }
+.actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+.actions .btn { height: 48px; padding: 0 22px; font-size: 15px; }
+.stats { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 24px; padding: 0 var(--gutter) max(32px, env(safe-area-inset-bottom));
+  max-width: 1400px; margin: 0 auto; width: 100%; color: #d3dae6; font-size: 14px; }
+.stat { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+.stat strong { font-weight: 500; color: #fff; }
+.stat svg { width: 20px; height: 20px; flex: none; }
+
+/* sections */
+section { position: relative; }
+.section { padding: clamp(96px, 12vw, 160px) 0; border-top: 1px solid var(--line); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); display: flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ""; width: 32px; height: 1px; background: var(--line-2); }
+h2 { font-weight: 500; font-size: clamp(30px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -0.04em; margin-top: 18px; max-width: 760px; }
+h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.08em; color: #9fb0c8; letter-spacing: -0.02em; }
+.sub { color: var(--muted); max-width: 600px; margin-top: 18px; font-size: 17px; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 64px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.step { background: var(--bg); padding: 36px 32px 40px; }
+.step .num { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: .12em; }
+.step h3 { font-size: 21px; font-weight: 500; letter-spacing: -0.025em; margin-top: 40px; display: flex; align-items: center; gap: 10px; }
+.step h3 i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.step p { color: var(--muted); margin-top: 12px; font-size: 15.5px; }
+.step code, .faq code, .files code { font-family: var(--mono); font-size: .86em; color: #cfe9ff; }
+
+/* files */
+.files { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(32px, 5vw, 72px); margin-top: 64px; align-items: start; }
+.tree { border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, var(--card), var(--bg-2)); padding: 28px; font-family: var(--mono); font-size: 14px; }
+.tree-head { display: flex; gap: 6px; margin-bottom: 22px; }
+.tree-head span { width: 10px; height: 10px; border-radius: 50%; background: rgba(244,247,251,.12); }
+.tree ul { list-style: none; }
+.tree li { padding: 7px 10px; border-radius: 8px; color: #b9c3d3; display: flex; gap: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: default; transition: background .2s, color .2s; }
+.tree li small { color: var(--faint); font-size: 12px; margin-left: auto; padding-left: 16px; }
+.tree li.new { color: #fff; }
+.tree li.new::before { content: "+"; color: var(--sky); margin-right: 8px; }
+.tree li.dir { color: var(--faint); }
+.tree li.on, .tree li.new:hover { background: rgba(91,200,255,.08); color: #fff; }
+.tree .ind { padding-left: 30px; }
+.file-list { display: grid; gap: 0; }
+.file { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.file:first-child { padding-top: 0; }
+.file h3 { font-family: var(--mono); font-size: 15px; font-weight: 500; color: #fff; letter-spacing: 0; }
+.file p { color: var(--muted); margin-top: 6px; font-size: 15.5px; }
+.diagram { margin-top: 28px; border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: var(--bg-2); }
+.diagram svg { width: 100%; height: auto; display: block; }
+
+/* benchmark */
+.bench-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 64px; }
+.bench { border: 1px solid var(--line); border-radius: 20px; padding: 28px; background: linear-gradient(180deg, var(--card), var(--bg)); }
+.bench-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.bench h3 { font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+.bench .meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-top: 4px; }
+.bench .big { font-size: clamp(44px, 5vw, 64px); font-weight: 300; letter-spacing: -0.04em; line-height: 1; margin-top: 26px; font-variant-numeric: tabular-nums; }
+.bench .big-label { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+.bars { margin-top: 26px; display: grid; gap: 12px; }
+.bar { display: grid; grid-template-columns: 112px 1fr 52px; align-items: center; gap: 12px; font-size: 13px; color: #c3ccda; }
+.bar .track { display: block; height: 8px; border-radius: 4px; background: rgba(244,247,251,.06); overflow: hidden; }
+.bar .fill { display: block; height: 100%; border-radius: 4px; background: rgba(244,247,251,.28); width: 0; transition: width 1.1s var(--ease); }
+.bar.us { color: #fff; }
+.bar.us .fill { background: linear-gradient(90deg, var(--sky), #a9e3ff); }
+.bar .v { font-family: var(--mono); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.note { margin-top: 28px; color: var(--faint); font-size: 14px; max-width: 760px; }
+.note a { color: #cfe9ff; border-bottom: 1px solid rgba(91,200,255,.35); }
+
+/* start */
+.start > *, .files > *, .bench-grid > * { min-width: 0; }
+.start { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: 8px; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.tabs button { height: 36px; padding: 0 16px; border-radius: 7px; font-size: 14px; color: var(--muted); transition: background .2s, color .2s; }
+.tabs button[aria-selected="true"] { background: rgba(244,247,251,.08); color: #fff; }
+.term { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; background: #070c17; overflow: hidden; }
+.term-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.copy { font-family: var(--mono); font-size: 12px; color: #cfe9ff; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line-2); transition: background .2s; }
+.copy:hover { background: rgba(91,200,255,.1); }
+.term pre { padding: 18px 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; color: #dfe6f1; }
+.term pre .c { color: var(--faint); }
+.term pre .p { color: var(--sky); user-select: none; }
+.panel[hidden] { display: none; }
+.req { margin-top: 28px; display: grid; gap: 14px; }
+.req div { display: flex; gap: 12px; color: var(--muted); font-size: 15.5px; }
+.req svg { width: 18px; height: 18px; flex: none; margin-top: 3px; }
+
+/* pro */
+.pro { margin-top: 0; border: 1px solid var(--line-2); border-radius: 28px; padding: clamp(32px, 5vw, 64px); position: relative; overflow: hidden;
+  background: radial-gradient(600px circle at 15% 0%, rgba(91,200,255,.10), transparent 70%), linear-gradient(180deg, var(--card), var(--bg)); }
+.pro .tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+.pro h2 { margin-top: 16px; }
+.pro ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.pro li { border-top: 1px solid var(--line-2); padding-top: 18px; color: var(--muted); font-size: 15.5px; }
+.pro li strong { display: block; color: #fff; font-weight: 500; margin-bottom: 6px; }
+.pro .actions { justify-content: flex-start; }
+
+/* faq */
+.faq { margin-top: 48px; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0;
+  font-size: clamp(17px, 1.6vw, 20px); font-weight: 500; letter-spacing: -0.02em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary i { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); position: relative; transition: transform .3s var(--ease), border-color .2s; }
+.faq summary i::before, .faq summary i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: #fff; transform: translate(-50%, -50%); }
+.faq summary i::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq details[open] summary i { transform: rotate(45deg); border-color: var(--sky); }
+.faq details p { color: var(--muted); padding: 0 0 26px; max-width: 760px; font-size: 16px; }
+
+/* footer */
+footer { border-top: 1px solid var(--line); padding: 64px 0 max(48px, env(safe-area-inset-bottom)); }
+.foot { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+.foot p { color: var(--faint); font-size: 14px; margin-top: 14px; max-width: 360px; }
+.foot nav { display: flex; gap: 28px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.foot nav a:hover { color: #fff; }
+.mega { font-weight: 600; font-size: clamp(64px, 17vw, 240px); letter-spacing: -0.07em; line-height: .85; margin-top: 72px; color: transparent;
+  -webkit-text-stroke: 1px rgba(244,247,251,.12); user-select: none; white-space: nowrap; }
+.mega span { -webkit-text-stroke: 1px rgba(91,200,255,.35); }
+
+/* entrance + reveal */
+.appear { animation: var(--a, in-soft) 1s var(--ease) both; animation-delay: var(--d, .1s); }
+.appear.is-in { animation: none; opacity: 1; transform: none; filter: none; }
+@keyframes in-soft { from { opacity: 0; transform: translateY(16px); } }
+@keyframes in-mask { from { opacity: 0; transform: translateY(45%); } }
+@keyframes in-pop { 0% { opacity: 0; transform: scale(.9); } 70% { transform: scale(1.03); } }
+@keyframes in-fade { from { opacity: 0; } }
+@keyframes in-em { from { opacity: .3; filter: blur(5px); } }
+h1 em { animation: in-em 1.2s var(--ease) .8s both; }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--rd, 0s); }
+.reveal.in { opacity: 1; transform: none; }
+.no-js .reveal { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .appear, .reveal, h1 em { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
+
+/* responsive */
+@media (max-width: 1000px) {
+  .bench-grid, .pro ul { grid-template-columns: 1fr; }
+  .files, .start { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .header { grid-template-columns: 1fr auto auto; gap: 8px; }
+  .burger { display: grid; position: relative; z-index: 80; }
+  .header .btn { display: none; }
+  .nav { position: fixed; inset: 0; z-index: 45; flex-direction: column; justify-content: center; gap: 10px; padding: 96px 22px 32px;
+    background: rgba(5,8,15,.86); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); opacity: 0; visibility: hidden; transition: opacity .28s, visibility .28s; }
+  body.menu-open .nav { opacity: 1; visibility: visible; }
+  body.menu-open { overflow: hidden; }
+  .nav a { height: 56px; font-size: 19px; justify-content: center; border: 1px solid var(--line); }
+  .logo { position: relative; z-index: 80; }
+  .steps { grid-template-columns: 1fr; }
+  .stats { flex-direction: column; align-items: center; gap: 14px; white-space: normal; }
+  .stat { white-space: normal; }
+  .hero-copy { padding-bottom: 40px; }
+}
+@media (max-width: 560px) {
+  .actions { flex-direction: column; width: 100%; }
+  .actions .btn { width: 100%; }
+  .bar { grid-template-columns: 92px 1fr 48px; }
+  .step { padding: 28px 22px 32px; }
+  .step h3 { margin-top: 24px; }
+}
+</style>
+</head>
+<body class="no-js" style="background:#05080f;color:#f4f7fb">
+<div class="grain" aria-hidden="true"></div>
+
+<header class="header" id="header">
+  <a class="logo appear" style="--a:in-fade;--d:.05s" href="#top" aria-label="Brieflet home">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M37 30h23a11.5 11.5 0 0 1 0 23H37" fill="none" stroke="#FF6B5B" stroke-width="12" stroke-linejoin="round"/><path d="M37 67h27a12 12 0 0 1 0 24H37" fill="none" stroke="#5BC8FF" stroke-width="12" stroke-linejoin="round"/><path d="M44 24V97H37a7 7 0 0 1-7-7V31a7 7 0 0 1 7-7z" fill="#F4F7FB"/><circle cx="94" cy="91" r="6.5" fill="#FFB547"/></svg>
+    <span>Brief<em>let</em></span>
+  </a>
+  <nav class="nav" id="site-nav" aria-label="Primary">
+    <a class="appear" style="--a:in-fade;--d:.12s" href="#how">How it works</a>
+    <a class="appear" style="--a:in-fade;--d:.18s" href="#benchmark">Benchmark</a>
+    <a class="appear" style="--a:in-fade;--d:.24s" href="#start">Get started</a>
+    <a class="appear" style="--a:in-fade;--d:.30s" href="#faq">FAQ</a>
+  </nav>
+  <div class="header-right">
+    <a class="btn btn-ghost appear" style="--a:in-fade;--d:.34s" href="https://github.com/Georgesarkis/Brieflet">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    <button class="burger" id="burger" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span><i></i><i></i><i></i></span></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <canvas id="flow" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <span class="badge appear" style="--a:in-pop;--d:.2s"><b></b>Open source · runs on your own GPU · $0</span>
+      <h1 id="hero-title">
+        <span class="line"><span class="appear" style="--a:in-mask;--d:.38s">Give your AI the</span></span>
+        <span class="line"><span class="appear" style="--a:in-mask;--d:.55s"><em>short version</em> of your code.</span></span>
+      </h1>
+      <p class="lede appear" style="--d:.75s">Brieflet reads your repo and a local model writes <code>AI_CONTEXT.md</code>, a component diagram and decision records. Claude and other assistants read that first, and dig through far less code.</p>
+      <div class="actions">
+        <a class="btn btn-solid appear" style="--d:.9s" href="#start">Get started
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn btn-ghost appear" style="--a:in-fade;--d:1.02s" href="#benchmark">See the benchmark</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat appear" style="--d:1.1s">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><path d="M8 12.2l2.6 2.6L16 9.4" stroke="#05080f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><strong>$0</strong> · local model via Ollama, code never leaves your machine</span>
+      </div>
+      <div class="stat appear" style="--d:1.24s">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2" fill="#5BC8FF"/><rect x="3" y="10.8" width="12" height="2.4" rx="1.2" fill="#5BC8FF" opacity=".7"/><rect x="3" y="16.6" width="7" height="2.4" rx="1.2" fill="#5BC8FF" opacity=".45"/></svg>
+        <span><strong>−32%</strong> tokens per good answer on eShop</span>
+      </div>
+      <div class="stat appear" style="--d:1.38s">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#FF6B5B"/><circle cx="16" cy="8" r="3.4" fill="#5BC8FF"/><circle cx="8" cy="16" r="3.4" fill="#FFB547"/><circle cx="16" cy="16" r="3.4" fill="#F4F7FB"/></svg>
+        <span><strong>Any language</strong> · .NET, TypeScript, Python, Go, Java…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="reveal" id="how-title">Read the map <em>before</em> the territory.</h2>
+      <p class="sub reveal">AI assistants burn most of their tokens finding their way around a repo. Brieflet writes the map once, on your machine, and keeps it up to date.</p>
+      <div class="steps">
+        <div class="step reveal">
+          <span class="num">01 / SCAN</span>
+          <h3><i style="background:var(--coral)"></i>Read the code, not a guess</h3>
+          <p>The component diagram comes straight from the code: Aspire AppHosts, package manifests, Docker Compose, Dockerfiles and entry points. No model invents the boxes.</p>
+        </div>
+        <div class="step reveal" style="--rd:.1s">
+          <span class="num">02 / WRITE</span>
+          <h3><i style="background:var(--sky)"></i>A local model writes the brief</h3>
+          <p>Ollama on your own GPU labels the boxes and writes <code>AI_CONTEXT.md</code> and one decision record per real choice in the code. Anything it can't verify is dropped.</p>
+        </div>
+        <div class="step reveal" style="--rd:.2s">
+          <span class="num">03 / LEARN</span>
+          <h3><i style="background:var(--amber)"></i>It gets sharper with use</h3>
+          <p>When your assistant has to search the code anyway, it adds one line to <code>LEARNED.md</code>. The next question doesn't dig the same hole twice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="files" aria-labelledby="files-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">What you get</p>
+      <h2 class="reveal" id="files-title">Five small files. <em>Plain Markdown.</em></h2>
+      <p class="sub reveal">Committed next to your code, reviewed like code, readable by any assistant. One command writes them all.</p>
+      <div class="files">
+        <div class="tree reveal" aria-label="Files Brieflet adds to a repo">
+          <div class="tree-head" aria-hidden="true"><span></span><span></span><span></span></div>
+          <ul>
+            <li class="new" data-f="ctx">AI_CONTEXT.md <small>~2 KB</small></li>
+            <li class="new" data-f="claude">CLAUDE.md <small>pointer</small></li>
+            <li class="new" data-f="dec">DECISIONS.md <small>index</small></li>
+            <li class="new" data-f="learn">LEARNED.md <small>grows</small></li>
+            <li class="dir">docs/</li>
+            <li class="new ind" data-f="diag">architecture/components.md</li>
+            <li class="new ind" data-f="dec">decisions/0001-use-redis….md</li>
+            <li class="dir">src/ <small>your code, untouched</small></li>
+          </ul>
+        </div>
+        <div>
+          <div class="file-list">
+            <div class="file reveal" id="f-ctx"><h3>AI_CONTEXT.md</h3><p>What each component owns, how they talk and where to look for X. The one page your assistant reads first.</p></div>
+            <div class="file reveal" id="f-diag"><h3>components.md</h3><p>A Mermaid component diagram built from the code itself, with infrastructure like Postgres, Redis and Kafka as their own boxes.</p></div>
+            <div class="file reveal" id="f-dec"><h3>DECISIONS.md + decision records</h3><p>Why the code looks the way it does: one short record per real choice the code shows, from gRPC to the ORM.</p></div>
+            <div class="file reveal" id="f-learn"><h3>LEARNED.md + CLAUDE.md</h3><p>Self-improving notes your assistant adds while it works, plus a pointer so Claude Code reads the brief before searching.</p></div>
+          </div>
+          <div class="diagram reveal" aria-label="Example component diagram">
+            <svg viewBox="0 0 560 190" role="img" aria-label="Example: WebApp calls Basket API over gRPC, Basket API uses Redis and RabbitMQ">
+              <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5d6880"/></marker></defs>
+              <g font-family="JetBrains Mono, monospace" font-size="12" fill="#f4f7fb">
+                <rect x="10" y="70" width="128" height="48" rx="10" fill="#0c1526" stroke="#5BC8FF" stroke-opacity=".6"/><text x="74" y="91" text-anchor="middle">webapp</text><text x="74" y="107" text-anchor="middle" fill="#8c97ab" font-size="10.5">Online store UI</text>
+                <rect x="216" y="70" width="140" height="48" rx="10" fill="#0c1526" stroke="#5BC8FF" stroke-opacity=".6"/><text x="286" y="91" text-anchor="middle">basket-api</text><text x="286" y="107" text-anchor="middle" fill="#8c97ab" font-size="10.5">Shopping basket</text>
+                <rect x="430" y="14" width="120" height="44" rx="22" fill="#0c1526" stroke="#FF6B5B" stroke-opacity=".6"/><text x="490" y="41" text-anchor="middle">redis</text>
+                <rect x="430" y="130" width="120" height="44" rx="22" fill="#0c1526" stroke="#FFB547" stroke-opacity=".6"/><text x="490" y="157" text-anchor="middle">eventbus</text>
+                <path d="M138 94H212" stroke="#5d6880" stroke-width="1.4" marker-end="url(#ar)"/><text x="175" y="86" text-anchor="middle" fill="#5d6880" font-size="10">gRPC</text>
+                <path d="M356 84L428 44" stroke="#5d6880" stroke-width="1.4" marker-end="url(#ar)"/>
+                <path d="M356 104L428 146" stroke="#5d6880" stroke-width="1.4" marker-end="url(#ar)"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="benchmark" aria-labelledby="bench-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">Benchmark</p>
+      <h2 class="reveal" id="bench-title">Fewer tokens for the <em>same</em> answers.</h2>
+      <p class="sub reveal">Claude Sonnet answered 10 real questions per repo, with each setup. An Opus judge scored every answer against reference points written before the runs. Lower is better.</p>
+      <div class="bench-grid">
+        <article class="bench reveal">
+          <div class="bench-top"><h3>dotnet/eShop</h3></div>
+          <p class="meta">.NET Aspire microservices · 20 runs per setup</p>
+          <p class="big">−32%</p>
+          <p class="big-label">tokens per good answer vs no docs</p>
+          <div class="bars" data-max="199">
+            <div class="bar us"><span>Brieflet</span><span class="track"><span class="fill" data-v="82"></span></span><span class="v">82k</span></div>
+            <div class="bar"><span>No docs</span><span class="track"><span class="fill" data-v="121"></span></span><span class="v">121k</span></div>
+            <div class="bar"><span>CodeGraph</span><span class="track"><span class="fill" data-v="188"></span></span><span class="v">188k</span></div>
+            <div class="bar"><span>Graphify</span><span class="track"><span class="fill" data-v="199"></span></span><span class="v">199k</span></div>
+          </div>
+        </article>
+        <article class="bench reveal" style="--rd:.1s">
+          <div class="bench-top"><h3>eShopOnWeb</h3></div>
+          <p class="meta">.NET monolith · 10 runs per setup</p>
+          <p class="big">−15%</p>
+          <p class="big-label">tokens per good answer vs no docs</p>
+          <div class="bars" data-max="136">
+            <div class="bar us"><span>Brieflet</span><span class="track"><span class="fill" data-v="99"></span></span><span class="v">99k</span></div>
+            <div class="bar"><span>No docs</span><span class="track"><span class="fill" data-v="117"></span></span><span class="v">117k</span></div>
+            <div class="bar"><span>CodeGraph</span><span class="track"><span class="fill" data-v="136"></span></span><span class="v">136k</span></div>
+          </div>
+        </article>
+        <article class="bench reveal" style="--rd:.2s">
+          <div class="bench-top"><h3>cal.com</h3></div>
+          <p class="meta">TypeScript monorepo, ~120 packages · 10 runs</p>
+          <p class="big">−37%</p>
+          <p class="big-label">tokens per good answer vs the repo's own AI docs</p>
+          <div class="bars" data-max="422">
+            <div class="bar us"><span>Brieflet</span><span class="track"><span class="fill" data-v="264"></span></span><span class="v">264k</span></div>
+            <div class="bar"><span>No docs</span><span class="track"><span class="fill" data-v="275"></span></span><span class="v">275k</span></div>
+            <div class="bar"><span>CodeGraph</span><span class="track"><span class="fill" data-v="412"></span></span><span class="v">412k</span></div>
+            <div class="bar"><span>Own AI docs</span><span class="track"><span class="fill" data-v="422"></span></span><span class="v">422k</span></div>
+          </div>
+        </article>
+      </div>
+      <p class="note reveal">Early numbers from small samples: one run per question on eShopOnWeb and cal.com. On the big cal.com monorepo Brieflet is only 4% cheaper than no docs, but hand-written AI docs and a code graph cost about 50% more per good answer. Method and fairness rules: <a href="https://github.com/Georgesarkis/Brieflet/blob/main/bench/SPEC.md">bench/SPEC.md</a>. The benchmark is open, so you can rerun it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="start" aria-labelledby="start-title">
+    <div class="wrap start">
+      <div>
+        <p class="eyebrow reveal">Get started</p>
+        <h2 class="reveal" id="start-title">One command, <em>in your repo.</em></h2>
+        <p class="sub reveal">Pull two local models once, then run Brieflet from the folder you want documented. Commit the new files and you're done.</p>
+        <div class="req reveal">
+          <div><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5BC8FF" stroke-opacity=".5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="#5BC8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><a href="https://ollama.com" style="color:#fff">Ollama</a> on your machine, or on any box you can reach</span></div>
+          <div><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5BC8FF" stroke-opacity=".5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="#5BC8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Docker, or Python 3.10+ with pipx</span></div>
+          <div><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="#5BC8FF" stroke-opacity=".5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="#5BC8FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A git repo. Any language.</span></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="tabs" role="tablist" aria-label="Install method">
+          <button role="tab" aria-selected="true" aria-controls="p-docker" id="t-docker">Docker</button>
+          <button role="tab" aria-selected="false" aria-controls="p-pipx" id="t-pipx" tabindex="-1">pipx</button>
+          <button role="tab" aria-selected="false" aria-controls="p-models" id="t-models" tabindex="-1">Models</button>
+        </div>
+        <div class="panel" role="tabpanel" id="p-docker" aria-labelledby="t-docker">
+          <div class="term"><div class="term-bar"><span>~/your-repo</span><button class="copy" data-copy="docker">Copy</button></div>
+<pre id="docker"><span class="p">$ </span>docker run --rm -v "$PWD:/repo" --user "$(id -u):$(id -g)" \
+    --add-host=host.docker.internal:host-gateway \
+    ghcr.io/georgesarkis/brieflet
+<span class="c"># 7 components, 4 decision candidates, 13 model calls
+# Cost: $0 (local model).</span></pre></div>
+        </div>
+        <div class="panel" role="tabpanel" id="p-pipx" aria-labelledby="t-pipx" hidden>
+          <div class="term"><div class="term-bar"><span>~/your-repo</span><button class="copy" data-copy="pipx">Copy</button></div>
+<pre id="pipx"><span class="p">$ </span>pipx install git+https://github.com/Georgesarkis/Brieflet
+<span class="p">$ </span>brieflet init --plan   <span class="c"># what it will do, calls no model</span>
+<span class="p">$ </span>brieflet init          <span class="c"># write the docs</span></pre></div>
+        </div>
+        <div class="panel" role="tabpanel" id="p-models" aria-labelledby="t-models" hidden>
+          <div class="term"><div class="term-bar"><span>one time, ~6 GB</span><button class="copy" data-copy="models">Copy</button></div>
+<pre id="models"><span class="p">$ </span>ollama pull qwen3.5:9b
+<span class="p">$ </span>ollama pull hf.co/prism-ml/Bonsai-27B-gguf:Q1_0
+<span class="c"># any other Ollama model: --small-model / --write-model</span></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro" aria-labelledby="pro-title">
+    <div class="wrap">
+      <div class="pro reveal">
+        <span class="tag">Coming soon · Brieflet Pro</span>
+        <h2 id="pro-title">Docs that update <em>themselves</em> on every pull request.</h2>
+        <ul>
+          <li><strong>PR bot</strong>Every pull request gets one commit with the docs updated for its code. You review it like any change.</li>
+          <li><strong>GitHub, Azure DevOps, Bitbucket</strong>Runs on your own runner with your own local model, wherever your code lives.</li>
+          <li><strong>Maintained for teams</strong>Set up once, kept working, so nobody on the team has to babysit the docs.</li>
+        </ul>
+        <div class="actions" style="margin-top:40px">
+          <a class="btn btn-ghost" href="https://github.com/Georgesarkis/Brieflet">Watch on GitHub for the launch</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">FAQ</p>
+      <h2 class="reveal" id="faq-title">Questions, <em>answered briefly.</em></h2>
+      <div class="faq reveal">
+        <details open><summary>Does my code leave my machine?<i aria-hidden="true"></i></summary><p>No. Brieflet reads your repo with git and writes the docs with a model in Ollama on your own computer. Nothing is uploaded and it costs $0.</p></details>
+        <details><summary>Which languages does it support?<i aria-hidden="true"></i></summary><p>Any. The component diagram comes from the code: .NET Aspire AppHosts, package manifests (npm, Python, Go, Cargo, Maven, Gradle, csproj, Composer, Gemfile), Docker Compose, Dockerfiles and entry points. Big monorepos are grouped into 15 boxes.</p></details>
+        <details><summary>Which AI assistants use the docs?<i aria-hidden="true"></i></summary><p>Claude Code reads <code>CLAUDE.md</code>, which points to <code>AI_CONTEXT.md</code> first. Any assistant that reads Markdown in the repo (Cursor, GitHub Copilot, Codex and others) can use <code>AI_CONTEXT.md</code> the same way.</p></details>
+        <details><summary>Do I need a GPU?<i aria-hidden="true"></i></summary><p>A GPU with about 8 GB makes it quick, a few seconds per call. Ollama also runs on a CPU, only slower. You can point Brieflet at Ollama on another machine with <code>OLLAMA_URL</code>.</p></details>
+        <details><summary>How is it different from a code graph tool?<i aria-hidden="true"></i></summary><p>Code graph tools give the assistant a big index to search. Brieflet gives it a short written brief to read first. In our benchmark the code graph setups used more tokens per good answer than no docs at all, and Brieflet used fewer.</p></details>
+        <details><summary>What does it cost?<i aria-hidden="true"></i></summary><p>Nothing. Brieflet is open source under Apache 2.0 and runs on your own hardware. If it saves you tokens, you can <a href="https://github.com/sponsors/Georgesarkis" style="color:#cfe9ff">sponsor the project</a>.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top" aria-label="Brieflet home">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M37 30h23a11.5 11.5 0 0 1 0 23H37" fill="none" stroke="#FF6B5B" stroke-width="12" stroke-linejoin="round"/><path d="M37 67h27a12 12 0 0 1 0 24H37" fill="none" stroke="#5BC8FF" stroke-width="12" stroke-linejoin="round"/><path d="M44 24V97H37a7 7 0 0 1-7-7V31a7 7 0 0 1 7-7z" fill="#F4F7FB"/><circle cx="94" cy="91" r="6.5" fill="#FFB547"/></svg>
+          <span>Brief<em>let</em></span>
+        </a>
+        <p>Short, local-written AI context for code repositories. Open source, Apache 2.0.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/Georgesarkis/Brieflet">GitHub</a>
+        <a href="https://github.com/Georgesarkis/Brieflet#quick-start">Docs</a>
+        <a href="https://github.com/Georgesarkis/Brieflet/blob/main/bench/SPEC.md">Benchmark method</a>
+        <a href="https://github.com/sponsors/Georgesarkis">Sponsor</a>
+      </nav>
+    </div>
+    <p class="mega" aria-hidden="true">Brief<span>let</span>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var body = document.body;
+  body.classList.remove("no-js");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // entrances: release transforms when done; force final state if animations never run
+  document.querySelectorAll(".appear").forEach(function (el) {
+    el.addEventListener("animationend", function () { el.classList.add("is-in"); }, { once: true });
+  });
+  requestAnimationFrame(function () { requestAnimationFrame(function () {
+    var running = document.getAnimations ? document.getAnimations().some(function (a) { return a.playState === "running" || a.playState === "finished"; }) : false;
+    if (!running) document.querySelectorAll(".appear").forEach(function (el) { el.classList.add("is-in"); });
+  }); });
+
+  // header on scroll
+  var header = document.getElementById("header");
+  function onScroll() { header.classList.toggle("scrolled", window.scrollY > 40); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // menu
+  var burger = document.getElementById("burger");
+  function setMenu(open) {
+    body.classList.toggle("menu-open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+  burger.addEventListener("click", function () { setMenu(!body.classList.contains("menu-open")); });
+  document.querySelectorAll("#site-nav a").forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  window.matchMedia("(min-width: 901px)").addEventListener("change", function (e) { if (e.matches) setMenu(false); });
+
+  // reveals + benchmark bars
+  function fillBars(card) {
+    var bars = card.querySelector(".bars"); if (!bars) return;
+    var max = +bars.dataset.max;
+    bars.querySelectorAll(".fill").forEach(function (f) { f.style.width = (100 * f.dataset.v / max) + "%"; });
+  }
+  var reveals = document.querySelectorAll(".reveal");
+  if (reduce || !("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) { el.classList.add("in"); fillBars(el); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in"); fillBars(e.target); io.unobserve(e.target);
+      });
+    }, { threshold: 0.15 });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  // file tree ↔ descriptions
+  document.querySelectorAll(".tree li[data-f]").forEach(function (li) {
+    li.addEventListener("mouseenter", function () {
+      var t = document.getElementById("f-" + li.dataset.f); if (!t) return;
+      document.querySelectorAll(".file").forEach(function (f) { f.style.opacity = f === t ? "1" : ".45"; });
+    });
+    li.addEventListener("mouseleave", function () { document.querySelectorAll(".file").forEach(function (f) { f.style.opacity = ""; }); });
+  });
+
+  // tabs
+  var tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus();
+    });
+  });
+  function select(t) {
+    tabs.forEach(function (o) {
+      var on = o === t; o.setAttribute("aria-selected", String(on)); o.tabIndex = on ? 0 : -1;
+      document.getElementById(o.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+
+  // copy buttons (commands only, no prompt or comments)
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pre = document.getElementById(b.dataset.copy).cloneNode(true);
+      pre.querySelectorAll(".p, .c").forEach(function (n) { n.remove(); });
+      var text = pre.textContent.split("\n").map(function (l) { return l.replace(/\s+$/, ""); }).filter(Boolean).join("\n");
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1600);
+      }, function () { b.textContent = "Select + copy"; });
+    });
+  });
+
+  // signature: many code lines stream in and compress into a short brief
+  var cv = document.getElementById("flow"), ctx = cv.getContext("2d");
+  var W, H, dpr, lines = [], brief = [], t0 = performance.now();
+  var COLORS = ["rgba(244,247,251,", "rgba(140,151,171,", "rgba(91,200,255,"];
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var rows = Math.max(26, Math.round(H / 16)), n = Math.round(rows * (W < 700 ? 3 : 5));
+    lines = [];
+    for (var i = 0; i < n; i++) {
+      lines.push({ row: i % rows, rows: rows, x: rand(0, W), w: rand(18, 120), sp: rand(18, 46), c: COLORS[Math.random() < 0.12 ? 2 : (Math.random() < 0.5 ? 0 : 1)], a: rand(0.12, 0.42), indent: Math.floor(rand(0, 4)) * 14 });
+    }
+    brief = [0.9, 0.72, 0.82, 0.55, 0.66];
+  }
+  function frame(now) {
+    var t = (now - t0) / 1000, wide = W >= 1000;
+    ctx.clearRect(0, 0, W, H);
+    var cx = W * 0.5;
+    var conv = wide ? cx - Math.min(560, W * 0.38) : cx - 30;          // where the code lines get squeezed
+    var bx = wide ? cx + Math.min(540, W * 0.36) : cx + 10;              // where the brief comes out
+    var cy = wide ? H * 0.47 : H * 0.17, band = wide ? 54 : 30;
+    var top = wide ? H * 0.12 : H * 0.07, span = wide ? H * 0.74 : H * 0.24, fade = wide ? 1 : 0.55;
+    var run = conv + W * 0.1, ramp = Math.max(conv * 0.75, 160);
+    for (var i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      var x = -W * 0.1 + ((L.x + (reduce ? 0 : t * L.sp)) % run);
+      var p = Math.max(0, Math.min(1, (x - (conv - ramp)) / ramp));
+      var e = p * p * (3 - 2 * p);
+      var baseY = top + (L.row / L.rows) * span;
+      var y = baseY + (cy + ((L.row % 5) - 2) * (band / 4) - baseY) * e;
+      var w = Math.min(L.w * (1 - 0.75 * e), conv - x);
+      var alpha = fade * L.a * Math.min(1, (x + W * 0.1) / (W * 0.15)) * (1 - 0.9 * Math.pow(e, 3));
+      if (alpha <= 0.01 || w <= 1) continue;
+      ctx.fillStyle = L.c + alpha.toFixed(3) + ")";
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x + L.indent * (1 - e), y, w, 2.2, 1.1) : ctx.rect(x, y, w, 2.2); ctx.fill();
+    }
+    var bw = wide ? Math.min(W - bx - 40, 360) : Math.min(W * 0.4, 220);
+    for (var k = 0; k < brief.length; k++) {
+      var pulse = reduce ? 1 : 0.7 + 0.3 * Math.sin(t * 1.2 + k * 0.9);
+      var by = cy - band / 2 + k * (band / 4);
+      var len = bw * brief[k] * (reduce ? 1 : Math.min(1, t / 1.6 + k * 0.05));
+      var g = ctx.createLinearGradient(bx, 0, bx + len, 0);
+      g.addColorStop(0, "rgba(91,200,255," + (0.9 * pulse * fade + 0.1).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(91,200,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, len, 3, 1.5) : ctx.rect(bx, by, len, 3); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,181,71,.95)"; ctx.beginPath(); ctx.arc(bx - 12, cy - band / 2 + 1.5, 3.2, 0, Math.PI * 2); ctx.fill();
+    if (!reduce && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  var raf;
+  resize(); raf = requestAnimationFrame(frame);
+  window.addEventListener("resize", function () { resize(); if (reduce) frame(performance.now()); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } });
+})();
+</script>
+</body>
+</html>

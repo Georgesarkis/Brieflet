@@ -23,3 +23,11 @@ def test_repo_defaults_to_current_folder(tmp_path, monkeypatch, capsys):
 def test_dockerfile_runs_init_in_mounted_repo():
     d = (ROOT / "Dockerfile").read_text()
     assert 'ENTRYPOINT ["brieflet"]' in d and "WORKDIR /repo" in d and "safe.directory" in d
+
+
+def test_site_has_seo_basics():
+    html = (ROOT / "site" / "index.html").read_text()
+    for needle in ('<link rel="canonical"', 'name="description"', 'property="og:image"', '"@type": "FAQPage"', "<h1"):
+        assert needle in html, needle
+    assert html.count("<h1") == 1
+    assert (ROOT / "site" / "sitemap.xml").exists() and (ROOT / "site" / "og.png").exists()

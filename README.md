@@ -1,5 +1,7 @@
 # Brieflet
 
+**Website:** https://georgesarkis.github.io/Brieflet/
+
 Short, local-written AI context for code repositories. A local model writes a brief (`AI_CONTEXT.md`, a component
 diagram, decision records) so a big model like Claude reads fewer tokens and answers faster.
 
