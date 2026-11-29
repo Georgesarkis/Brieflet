@@ -1,5 +1,5 @@
-"""brieflet init <repo> [--llm ollama] [--out DIR] [--plan] [--yes] [--no-footer]
-brieflet pr <repo> [--push-to BRANCH] [--llm ollama] [--yes] [--no-footer]   (PR bot: init + commit the docs)
+"""brieflet init [repo] [--llm ollama] [--out DIR] [--plan] [--yes] [--no-footer]
+brieflet pr [repo] [--push-to BRANCH] [--llm ollama] [--yes] [--no-footer]   (PR bot: init + commit the docs)
 
 Local (Ollama) is free and the default. A paid plugin backend prints an estimate first and only sends with --yes.
 """
@@ -17,13 +17,13 @@ def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="brieflet")
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init", help="write AI_CONTEXT.md + diagram + decision records for a repo")
-    i.add_argument("repo")
+    i.add_argument("repo", nargs="?", default=".", help="the repo folder (default: the current folder)")
     i.add_argument("--out", help="write here instead of into the repo (e.g. a benchmark arm folder)")
     i.add_argument("--rev", default="HEAD")
     i.add_argument("--plan", action="store_true", help="show what would run + cost, call no model")
     _model_args(i)
     p = sub.add_parser("pr", help="PR bot: write the docs into a checked-out branch, commit only Brieflet's files")
-    p.add_argument("repo")
+    p.add_argument("repo", nargs="?", default=".", help="the repo folder (default: the current folder)")
     p.add_argument("--push-to", metavar="BRANCH", help="push the commit to this branch (in CI: the PR head branch)")
     _model_args(p)
     return ap

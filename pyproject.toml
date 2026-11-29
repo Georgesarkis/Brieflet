@@ -1,0 +1,29 @@
+[project]
+name = "brieflet"
+version = "0.1.0"
+description = "Short, local-written AI context for code repositories (AI_CONTEXT.md, component diagram, decision records)."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["requests", "pyyaml"]
+keywords = ["ai", "llm", "claude", "documentation", "ollama", "context", "developer-tools"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Documentation",
+]
+
+[project.urls]
+Homepage = "https://georgesarkis.github.io/Brieflet/"
+Source = "https://github.com/Georgesarkis/Brieflet"
+
+[project.scripts]
+brieflet = "brieflet.presentation.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["brieflet*"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
