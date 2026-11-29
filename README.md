@@ -72,7 +72,8 @@ none vs its own AI docs vs Brieflet vs CodeGraph vs Brieflet+learning, 50 runs +
 the other fold, so it tests "the same team keeps asking about one codebase").
 
 `python -m bench dashboard` (and every run/judge) also rebuilds `results/index.html`: one button per tested repo
-(full name, open/closed source, size, language); pick one or several to compare.
+(full name, open/closed source, size, language); pick one or several to compare. Every table shows tokens and
+cost (API price) per good answer (judge score 2–3).
 
 Spec and fairness rules: [`bench/SPEC.md`](bench/SPEC.md).
 

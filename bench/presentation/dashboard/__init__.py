@@ -99,7 +99,7 @@ def build_index(entries: list, root: Path) -> str:
             page = store.runs_path.with_name("dashboard.html").relative_to(root).as_posix()
             body = R.hero(stats, model, len(qs)) + R.bars(stats) + R.table(stats) + R.per_question(stats, qs, qtext)
             nums = {a: {"tokens": st.tokens, "usd": st.usd, "secs": st.secs, "quality": st.quality, "good": st.good,
-                        "scored": st.n_scored} for a, st in stats.items()}
+                        "scored": st.n_scored, "usd_good": (st.usd_per_good or 0) * st.good} for a, st in stats.items()}
             repos.append(H.Repo(ri, body, page, model, sum(s.runs for s in stats.values()), when, nums))
     return H.page(repos, dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 

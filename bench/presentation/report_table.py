@@ -4,16 +4,17 @@ from __future__ import annotations
 from ..domain.results import ArmStats, arm_stats, common_questions
 
 HEADER = ["| repo | model | arm | input tokens (sum of q medians) | vs none | seconds | USD (API price) | ok/all "
-          "| quality 0-3 (mean) | good answers (≥2) | input tokens per good answer |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| quality 0-3 (mean) | good answers (≥2) | input tokens per good answer | USD per good answer |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
 
 
 def _row(repo: str, model: str, arm: str, s: ArmStats, base: float | None, n_all: int) -> str:
     vs = f"{(s.tokens / base - 1) * 100:+.0f}%" if base and arm != "none" else ""
     qual = f"{s.quality:.2f} (n={s.n_scored})" if s.quality is not None else "–"
     per_good = f"{s.per_good:,.0f}" if s.per_good else "–"
+    usd_good = f"{s.usd_per_good:.3f}" if s.usd_per_good is not None else "–"
     return (f"| {repo} | {model} | {arm} | {s.tokens:,.0f} | {vs} | {s.secs:.0f} | {s.usd:.3f} | {s.runs}/{n_all} "
-            f"| {qual} | {s.good}/{s.n_scored} | {per_good} |")
+            f"| {qual} | {s.good}/{s.n_scored} | {per_good} | {usd_good} |")
 
 
 def render(all_rows: list[dict], verdicts: dict, arms: list[str]) -> list[str]:

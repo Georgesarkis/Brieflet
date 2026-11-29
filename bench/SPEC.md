@@ -59,7 +59,8 @@ Sonnet 5.5 (main), Haiku 5.5 (cheap). 3 runs per question × arm × model, arms 
 - **Quality, 0–3**, blind: a judge model (Opus 5.5) gets the question, a reference answer, and the answer with the arm hidden.
   Reference answers: written by Opus with full code access, then checked by George for a sample.
 - Docs generation cost per arm: GPU minutes (local) or $ (cloud), and regeneration cost per push.
-- Headline metric: **tokens per correct answer** (quality ≥ 2), not raw tokens.
+- Headline metric: **tokens per correct answer** (quality ≥ 2), not raw tokens. Next to it: **$ per correct answer**
+  (cost at API price of the judged runs ÷ good answers), so a cheap wrong answer never looks like a win.
 
 ## Size and cost estimate
 
