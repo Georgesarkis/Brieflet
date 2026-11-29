@@ -35,8 +35,8 @@ rule on every test run, the same way NetArchTest does it in .NET.
 brieflet/
   domain/            components.py (Component, Link, ComponentGraph) · decisions.py (DecisionCandidate,
                      DecisionRecord) · learned.py (LearnedFact + pruning rules) · model_text.py (secret filter, plain text)
-  application/       ports.py · generate_brief.py (the use case) · prompts.py · model_answers.py (checks model JSON)
-  infrastructure/    git_snapshot.py · folder.py · llm/ (gateway, backends, json_reply) · scanners.py (chains) ·
+  application/       ports.py · generate_brief.py (the use case) · pr_docs.py (PR bot) · prompts.py · model_answers.py (checks model JSON)
+  infrastructure/    git_snapshot.py · git_worktree.py (PR bot commits) · folder.py · llm/ (gateway, backends, json_reply) · scanners.py (chains) ·
                      dotnet/ (aspire_scanner.py, apphost_statements.py, decision_scanner.py) ·
                      generic/ (any language: manifests.py, compose.py, tech.py, workspace_scanner.py,
                      grouping.py, decision_scanner.py)

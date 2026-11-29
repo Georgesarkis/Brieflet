@@ -46,6 +46,13 @@ you had to search the code, add one line `- <fact> → \`path\`` there. So the n
 again. Every `brieflet init` keeps those lines but drops ones whose file is gone, duplicates and secret-looking text
 (max 60 lines).
 
+## Update the docs in a branch
+
+`python -m brieflet pr .` on a checked-out branch writes the brief and adds one commit,
+`docs: update AI context [brieflet]`, with only Brieflet's own files (`AI_CONTEXT.md`, the diagram, decision
+records, `LEARNED.md`; `CLAUDE.md` only if you have none). `--push-to BRANCH` pushes it. If the last commit is
+already Brieflet's, it does nothing. Run it before you open a pull request, or from your own CI.
+
 ## Benchmark
 
 ```

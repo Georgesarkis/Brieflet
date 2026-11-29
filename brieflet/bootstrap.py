@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .application.generate_brief import GenerateBrief
+from .application.pr_docs import UpdatePrDocs
 from .application.ports import LanguageModel
 from .infrastructure.dotnet.aspire_scanner import AspireScanner
 from .infrastructure.dotnet.decision_scanner import DotnetDecisionScanner
@@ -12,6 +13,7 @@ from .infrastructure.folder import DiskFolder
 from .infrastructure.generic.decision_scanner import GenericDecisionScanner
 from .infrastructure.generic.workspace_scanner import WorkspaceScanner
 from .infrastructure.git_snapshot import GitSnapshot
+from .infrastructure.git_worktree import GitWorktree
 from .infrastructure.scanners import AllDecisions, FirstFound
 from .infrastructure.llm.gateway import ModelGateway
 from .presentation.brief_controller import BriefController
@@ -32,3 +34,8 @@ def brief_controller(repo: Path, model: LanguageModel, out: Path | None = None, 
 def language_model(backend: str, small: str | None = None, write: str | None = None) -> LanguageModel:
     """Raises ModelError for an unknown backend or missing model names."""
     return ModelGateway(backend, small, write)
+
+
+def pr_docs(repo: Path, write_docs: Callable[[], list[str]]) -> UpdatePrDocs:
+    """PR bot: commits only the files `write_docs` (a `brieflet init` run) wrote, as github-actions[bot]."""
+    return UpdatePrDocs(GitWorktree(Path(repo).resolve()), write_docs)
