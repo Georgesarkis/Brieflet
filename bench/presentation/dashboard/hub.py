@@ -85,9 +85,9 @@ def per_repo(repos: list[Repo], arms: list[str]) -> str:
 
 def combined_shell() -> str:
     return ('<h2 id="combined-title">Combined</h2><p class="muted">Tokens and cost summed over the picked repos, vs no docs'
-            ' on the same repos. Quality = average. Good = scored 2–3. Wins = repos where it used fewer tokens than no docs.</p>'
+            ' on the same repos. Quality = average. Good = scored 2–3. $ / good = cost at API price per good answer. Wins = repos where it used fewer tokens than no docs.</p>'
             '<div class="tw"><table class="fit"><thead><tr><th>Setup</th><th>Tokens</th><th>Cost</th><th>Quality</th><th>Good</th>'
-            '<th>Tokens / good</th><th>Wins</th></tr></thead><tbody id="combined"></tbody></table></div>')
+            '<th>Tokens / good</th><th>$ / good</th><th>Wins</th></tr></thead><tbody id="combined"></tbody></table></div>')
 
 
 SCRIPT = """<script>
@@ -114,8 +114,9 @@ SCRIPT = """<script>
       const usd = a === "none" ? "$" + sum(have, a, "usd").toFixed(2) : pct(sum(both, a, "usd"), sum(both, "none", "usd"));
       const q = qs.length ? (qs.reduce((x, y) => x + y, 0) / qs.length).toFixed(2) : "–";
       const pg = good ? Math.round(tok / good / 1000).toLocaleString() + "k" : "–";
+      const ug = good ? "$" + (sum(have, a, "usd_good") / good).toFixed(3) : "–";
       return `<tr><td><strong>${data.labels[a] || a}</strong></td><td class="n">${vs}</td>` +
-        `<td class="n">${usd}</td><td class="n">${q}</td><td class="n">${good}/${scored}</td><td class="n">${pg}</td>` +
+        `<td class="n">${usd}</td><td class="n">${q}</td><td class="n">${good}/${scored}</td><td class="n">${pg}</td><td class="n">${ug}</td>` +
         `<td class="n">${a === "none" ? "–" : wins + "/" + both.length}</td></tr>`;
     }).join("");
   };

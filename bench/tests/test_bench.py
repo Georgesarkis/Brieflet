@@ -185,3 +185,13 @@ def test_only_local_runners_built_in():
     assert set(runners.MODULES) == {"fake"}
     with pytest.raises(ValueError):
         runners.runner_for("no-such-runner")
+
+
+def test_cost_per_good_answer():
+    from bench.domain.results import arm_stats, row_key
+    rows = [{"run": "r", "repo": "x", "model": "m", "arm": "none", "q": q, "rep": 0, "secs": 1, "cost_usd": c,
+             "input_tokens": 1000, "cache_read": 0, "cache_write": 0} for q, c in (("q1", 0.10), ("q2", 0.30), ("q3", 0.50))]
+    verdicts = {row_key(rows[0]): {"score": 3}, row_key(rows[1]): {"score": 1}, row_key(rows[2]): {"score": 2}}
+    s = arm_stats(rows, verdicts, ["none"])["none"]
+    assert s.good == 2 and s.usd_per_good == pytest.approx(0.45)   # all judged cost / good answers
+    assert arm_stats(rows, {}, ["none"])["none"].usd_per_good is None   # not judged → no number

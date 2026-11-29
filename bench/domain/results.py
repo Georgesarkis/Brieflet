@@ -36,6 +36,7 @@ class ArmStats:
     n_scored: int = 0
     good: int = 0
     per_good: float | None = None                  # input tokens per good answer
+    usd_per_good: float | None = None              # cost at API price per good answer (judged rows only)
 
 
 def common_questions(rows: list[dict], arms: list[str]) -> set[str]:
@@ -65,6 +66,7 @@ def _one_arm(g: list[dict], verdicts: dict, qs: set[str]) -> ArmStats:
     sc = [s for r in g if (s := _score(verdicts, r)) is not None]
     good = sum(1 for s in sc if s >= GOOD)
     judged_tokens = sum(input_tokens(r) for r in g if row_key(r) in verdicts)
+    judged_usd = sum(r.get("cost_usd") or 0 for r in g if row_key(r) in verdicts)
     return ArmStats(
         tokens=sum(v for v in per_q.values() if v is not None),
         secs=sum(_median([r["secs"] for r in g if r["q"] == q]) or 0 for q in qs),
@@ -72,4 +74,5 @@ def _one_arm(g: list[dict], verdicts: dict, qs: set[str]) -> ArmStats:
         runs=len(g), per_q=per_q,
         q_score={q: _median([s for r in g if r["q"] == q and (s := _score(verdicts, r)) is not None]) for q in qs},
         quality=st.mean(sc) if sc else None, n_scored=len(sc), good=good,
-        per_good=judged_tokens / good if good else None)
+        per_good=judged_tokens / good if good else None,
+        usd_per_good=judged_usd / good if good else None)

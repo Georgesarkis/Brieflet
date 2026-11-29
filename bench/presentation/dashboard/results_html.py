@@ -54,11 +54,12 @@ def table(stats: dict[str, ArmStats]) -> str:
     for arm, s in stats.items():
         q = f"{s.quality:.2f}" if s.quality is not None else "–"
         pg = f"{s.per_good:,.0f}" if s.per_good else "–"
+        ug = f"${s.usd_per_good:.3f}" if s.usd_per_good is not None else "–"
         tr.append(f"<tr><td><strong>{esc(lab(arm))}</strong><div class='muted'>{esc(ARM_TEXT.get(arm, ''))}</div></td>"
                   f"<td class='n'>{s.tokens:,.0f}</td><td class='n'>{s.secs:.0f}</td><td class='n'>${s.usd:.3f}</td>"
-                  f"<td class='n'>{q}</td><td class='n'>{s.good}/{s.n_scored}</td><td class='n'>{pg}</td></tr>")
+                  f"<td class='n'>{q}</td><td class='n'>{s.good}/{s.n_scored}</td><td class='n'>{pg}</td><td class='n'>{ug}</td></tr>")
     return ('<div class="tw"><table><thead><tr><th>Setup</th><th>Input tokens</th><th>Seconds</th><th>Cost at API price</th>'
-            '<th>Quality 0–3</th><th>Good answers</th><th>Tokens per good answer</th></tr></thead><tbody>' + "".join(tr) +
+            '<th>Quality 0–3</th><th>Good answers</th><th>Tokens per good answer</th><th>Cost per good answer</th></tr></thead><tbody>' + "".join(tr) +
             "</tbody></table></div>")
 
 
