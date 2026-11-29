@@ -82,7 +82,7 @@ def test_cli_pr_end_to_end(tmp_path, capsys):
 
     register("fake-pr", Fake)
     r = repo(tmp_path)
-    git(r, "commit", "-q", "--allow-empty", "-m", "feat: change basket")
+    git(r, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "feat: change basket")
     assert main(["pr", str(r), "--llm", "fake-pr"]) == 0
     out = capsys.readouterr().out
     assert '"status": "committed"' in out
