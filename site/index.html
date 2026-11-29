@@ -363,7 +363,7 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
       </div>
       <div class="stat appear" style="--d:1.24s">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="2.4" rx="1.2" fill="#5BC8FF"/><rect x="3" y="10.8" width="12" height="2.4" rx="1.2" fill="#5BC8FF" opacity=".7"/><rect x="3" y="16.6" width="7" height="2.4" rx="1.2" fill="#5BC8FF" opacity=".45"/></svg>
-        <span><strong>−32%</strong> tokens per good answer on eShop</span>
+        <span><strong>17% fewer tokens</strong> on average · up to 32% (3 real repos)</span>
       </div>
       <div class="stat appear" style="--d:1.38s">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#FF6B5B"/><circle cx="16" cy="8" r="3.4" fill="#5BC8FF"/><circle cx="8" cy="16" r="3.4" fill="#FFB547"/><circle cx="16" cy="16" r="3.4" fill="#F4F7FB"/></svg>
@@ -446,11 +446,11 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
     <div class="wrap">
       <p class="eyebrow reveal">Benchmark</p>
       <h2 class="reveal" id="bench-title">Fewer tokens for the <em>same</em> answers.</h2>
-      <p class="sub reveal">Claude Sonnet answered 10 real questions per repo, with each setup. An Opus judge scored every answer against reference points written before the runs. Lower is better.</p>
+      <p class="sub reveal">Across three real open-source codebases, Brieflet cut the tokens per good answer by 4% to 32%, 17% on average, versus no docs. Claude Sonnet answered 10 real questions per repo with each setup. An Opus judge scored every answer against reference points written before the runs. Lower is better.</p>
       <div class="bench-grid">
         <article class="bench reveal">
-          <div class="bench-top"><h3>dotnet/eShop</h3></div>
-          <p class="meta">.NET Aspire microservices · 20 runs per setup</p>
+          <div class="bench-top"><h3>Microservices app</h3></div>
+          <p class="meta">dotnet/eShop · .NET · 20 runs per setup</p>
           <p class="big">−32%</p>
           <p class="big-label">tokens per good answer vs no docs</p>
           <div class="bars" data-max="199">
@@ -461,8 +461,8 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
           </div>
         </article>
         <article class="bench reveal" style="--rd:.1s">
-          <div class="bench-top"><h3>eShopOnWeb</h3></div>
-          <p class="meta">.NET monolith · 10 runs per setup</p>
+          <div class="bench-top"><h3>Classic web monolith</h3></div>
+          <p class="meta">eShopOnWeb · .NET · 10 runs per setup</p>
           <p class="big">−15%</p>
           <p class="big-label">tokens per good answer vs no docs</p>
           <div class="bars" data-max="136">
@@ -472,10 +472,10 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
           </div>
         </article>
         <article class="bench reveal" style="--rd:.2s">
-          <div class="bench-top"><h3>cal.com</h3></div>
-          <p class="meta">TypeScript monorepo, ~120 packages · 10 runs</p>
-          <p class="big">−37%</p>
-          <p class="big-label">tokens per good answer vs the repo's own AI docs</p>
+          <div class="bench-top"><h3>Big monorepo</h3></div>
+          <p class="meta">cal.com · TypeScript · 10 runs per setup</p>
+          <p class="big">−4%</p>
+          <p class="big-label">tokens per good answer vs no docs</p>
           <div class="bars" data-max="422">
             <div class="bar us"><span>Brieflet</span><span class="track"><span class="fill" data-v="264"></span></span><span class="v">264k</span></div>
             <div class="bar"><span>No docs</span><span class="track"><span class="fill" data-v="275"></span></span><span class="v">275k</span></div>
@@ -484,7 +484,7 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
           </div>
         </article>
       </div>
-      <p class="note reveal">Early numbers from small samples: one run per question on eShopOnWeb and cal.com. On the big cal.com monorepo Brieflet is only 4% cheaper than no docs, but hand-written AI docs and a code graph cost about 50% more per good answer. Method and fairness rules: <a href="https://github.com/Georgesarkis/Brieflet/blob/main/bench/SPEC.md">bench/SPEC.md</a>. The benchmark is open, so you can rerun it.</p>
+      <p class="note reveal">Early numbers from small samples: one run per question on the monolith and the monorepo. The bigger the repo, the smaller the gain so far; there, hand-written AI docs and a code graph cost about 50% more per good answer than no docs. Method and fairness rules: <a href="https://github.com/Georgesarkis/Brieflet/blob/main/bench/SPEC.md">bench/SPEC.md</a>. The benchmark is open, so you can rerun it.</p>
     </div>
   </section>
 
