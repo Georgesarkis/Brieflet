@@ -1,0 +1,86 @@
+name: Tester report
+description: You ran Brieflet on your repo. Tell us how it went, good or bad.
+title: "Tester report: "
+labels: ["tester-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing! The steps are in [TESTING.md](https://github.com/Georgesarkis/Brieflet/blob/main/TESTING.md).
+        Don't paste private code or secrets. Describe your repo in general terms if it's closed source.
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you run it?
+      options: [Docker, pipx, From source]
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      placeholder: "e.g. laptop, 16 GB RAM, no GPU / desktop, RTX 3060"
+  - type: input
+    id: repo
+    attributes:
+      label: Repo
+      description: Public link, or a short description if private.
+      placeholder: "e.g. github.com/org/app, or 'private Django monolith'"
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Repo size and languages
+      placeholder: "e.g. ~40k lines, Python + TypeScript, 6 services"
+  - type: input
+    id: runtime
+    attributes:
+      label: How long did Brieflet take?
+      placeholder: "e.g. 8 min"
+  - type: input
+    id: models
+    attributes:
+      label: Writer model(s)
+      description: Leave empty if you used the defaults.
+      placeholder: "default (qwen3.5:9b + Bonsai 27B)"
+  - type: dropdown
+    id: accuracy
+    attributes:
+      label: Were the docs accurate?
+      description: Look at AI_CONTEXT.md and docs/architecture/components.md.
+      options: ["Mostly right", "Some mistakes", "Mostly wrong"]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What was wrong or missing in the docs?
+  - type: input
+    id: assistant
+    attributes:
+      label: AI assistant and model
+      placeholder: "e.g. Claude Code, Sonnet"
+  - type: textarea
+    id: numbers
+    attributes:
+      label: With vs without (per question)
+      description: From `claude -p "..." --output-format json`, or whatever your tool shows. Was the answer right?
+      value: |
+        | Question | Without: cost $ / turns / right? | With: cost $ / turns / right? |
+        |---|---|---|
+        | 1 |  |  |
+        | 2 |  |  |
+        | 3 |  |  |
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: What surprised you, what was confusing, what would make you use it.

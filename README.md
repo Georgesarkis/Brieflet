@@ -30,7 +30,8 @@ On cal.com, the repo's own hand-written AI docs (CLAUDE.md, AGENTS.md, …) cost
 CodeGraph (a code graph tool) **+50%**, for about the same quality.
 
 Early and small: 3 repos, 10 questions each, mostly one run per question. The method is in
-[`bench/SPEC.md`](bench/SPEC.md). Tried it on your repo? Please open an issue with what you saw, good or bad.
+[`bench/SPEC.md`](bench/SPEC.md). **Want to help test?** [TESTING.md](TESTING.md) is a 20-minute with/without check on your own repo, and
+the [tester report](https://github.com/Georgesarkis/Brieflet/issues/new?template=tester-report.yml) is where results go, good or bad.
 
 ## Quick start
 
