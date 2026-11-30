@@ -46,11 +46,50 @@ ollama pull hf.co/prism-ml/Bonsai-27B-gguf:Q1_0
 
 Then run Brieflet from inside the repo you want documented. Pick **one** way.
 
-**Docker** (nothing else to install):
+**Docker** (nothing else to install). Start Docker first (on Windows and macOS: open Docker Desktop and wait
+until it says it's running). Then `cd` into the repo you want documented and run the command for your system.
+The current folder is mounted into the container at `/repo`; Brieflet writes its files there, so they land in your repo.
+
+Linux:
 
 ```
 docker run --rm -v "$PWD:/repo" --user "$(id -u):$(id -g)" --add-host=host.docker.internal:host-gateway ghcr.io/georgesarkis/brieflet
 ```
+
+macOS (Terminal, zsh or bash):
+
+```
+docker run --rm -v "$PWD:/repo" ghcr.io/georgesarkis/brieflet
+```
+
+Windows (PowerShell):
+
+```
+docker run --rm -v "${PWD}:/repo" ghcr.io/georgesarkis/brieflet
+```
+
+Windows (cmd):
+
+```
+docker run --rm -v "%cd%:/repo" ghcr.io/georgesarkis/brieflet
+```
+
+The container reaches Ollama on your machine at `host.docker.internal:11434`. Docker Desktop (Windows, macOS)
+provides that name; on Linux the `--add-host` flag does. `--user` is only needed on Linux, so the new files belong
+to you instead of root; Docker Desktop already maps them to your user.
+
+<details>
+<summary>Docker troubleshooting</summary>
+
+- `open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified` (Windows) or
+  `Cannot connect to the Docker daemon` (macOS/Linux): Docker isn't running. Start Docker Desktop (Linux:
+  `sudo systemctl start docker`), wait until it's ready, then run the command again.
+- `$PWD:/repo` fails in PowerShell: use `${PWD}` (with braces), as above. In cmd use `%cd%`.
+- Can't reach Ollama on Linux: Ollama listens on `127.0.0.1` by default, which the container can't see. Set
+  `OLLAMA_HOST=0.0.0.0` for the Ollama service, or add `--network host -e OLLAMA_URL=http://localhost:11434`.
+- Repo in OneDrive/iCloud: make the folder "always keep on this device" first; cloud-only files can't be read.
+
+</details>
 
 **pipx** (a `brieflet` command on your PATH, Python 3.10+):
 
