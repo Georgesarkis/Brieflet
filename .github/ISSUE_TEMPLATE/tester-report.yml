@@ -63,18 +63,25 @@ body:
     id: wrong
     attributes:
       label: What was wrong or missing in the docs?
-  - type: input
-    id: assistant
+  - type: dropdown
+    id: agent
     attributes:
-      label: AI assistant and model
-      placeholder: "e.g. Claude Code, Sonnet"
+      label: AI agent used
+      options: [Claude Code, OpenAI Codex, Cursor, GitHub Copilot, Other]
+    validations:
+      required: true
+  - type: input
+    id: agent_model
+    attributes:
+      label: Agent model (and the agent's name if Other)
+      placeholder: "e.g. Sonnet / GPT-5 / Cursor auto"
   - type: textarea
     id: numbers
     attributes:
       label: With vs without (per question)
-      description: From `claude -p "..." --output-format json`, or whatever your tool shows. Was the answer right?
+      description: "Claude Code: total_cost_usd + num_turns. Codex: usage tokens. Other agents: tokens/cost if shown, else files opened. And: was the answer right?"
       value: |
-        | Question | Without: cost $ / turns / right? | With: cost $ / turns / right? |
+        | Question | Without: numbers / right? | With: numbers / right? |
         |---|---|---|
         | 1 |  |  |
         | 2 |  |  |

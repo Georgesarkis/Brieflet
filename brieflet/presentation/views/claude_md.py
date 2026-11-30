@@ -1,4 +1,4 @@
-"""View: CLAUDE.md, a short pointer so Claude Code reads AI_CONTEXT.md first."""
+"""View: CLAUDE.md, a short pointer so Claude Code reads AI_CONTEXT.md first (AGENTS.md has the same text)."""
 from __future__ import annotations
 
 from .learned_md import RULE

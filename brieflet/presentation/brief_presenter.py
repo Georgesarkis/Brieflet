@@ -3,10 +3,10 @@ from __future__ import annotations
 
 from ..application.generate_brief import Brief
 from ..domain.learned import FILE as LEARNED
-from .views import ai_context_md, claude_md, components_md, decisions_md, learned_md
+from .views import agents_md, ai_context_md, claude_md, components_md, decisions_md, learned_md
 from .views.footer import with_footer
 
-NO_FOOTER = {claude_md.FILE, LEARNED}  # CLAUDE.md stays a pure pointer; assistants append to LEARNED.md
+NO_FOOTER = {claude_md.FILE, agents_md.FILE, LEARNED}  # pointers stay pure; assistants append to LEARNED.md
 
 
 def present(brief: Brief, footer: bool) -> dict[str, str]:
@@ -20,6 +20,8 @@ def present(brief: Brief, footer: bool) -> dict[str, str]:
         files[decisions_md.INDEX] = decisions_md.render_index(brief.decisions)
     if brief.write_claude_md:
         files[claude_md.FILE] = claude_md.TEXT
+    if brief.write_agents_md:
+        files[agents_md.FILE] = agents_md.TEXT
     files[LEARNED] = learned_md.render(brief.learned)
     if footer:
         files = {rel: txt if rel in NO_FOOTER else with_footer(txt) for rel, txt in files.items()}
