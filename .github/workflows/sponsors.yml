@@ -1,0 +1,42 @@
+name: Update sponsors in README
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sponsors:
+    if: github.repository == 'Georgesarkis/Brieflet'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Team tier ($50+) - logos
+        uses: JamesIves/github-sponsors-readme-action@v1
+        with:
+          token: ${{ secrets.SPONSORS_PAT }}
+          file: README.md
+          marker: sponsors-team
+          minimum: 5000
+          template: '<a href="https://github.com/{{{ login }}}"><img src="https://github.com/{{{ login }}}.png" width="60px" alt="{{{ name }}}" /></a>&nbsp;'
+
+      - name: Supporter tier ($10-$49) - names
+        uses: JamesIves/github-sponsors-readme-action@v1
+        with:
+          token: ${{ secrets.SPONSORS_PAT }}
+          file: README.md
+          marker: sponsors-supporters
+          minimum: 1000
+          maximum: 4999
+          template: '[{{{ login }}}](https://github.com/{{{ login }}}) '
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "docs: update sponsors" && git push)

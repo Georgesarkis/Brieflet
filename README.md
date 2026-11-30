@@ -181,6 +181,16 @@ logo link. Opt-in only, never collected automatically.
 Brieflet is free and local-first. If it saves you tokens, [sponsor the project](https://github.com/sponsors/Georgesarkis)
 to help cover model and benchmark costs.
 
+Sponsors (updated automatically every day):
+
+**Team ($50/month)**
+
+<!-- sponsors-team --><!-- sponsors-team -->
+
+**Supporters ($10/month)**
+
+<!-- sponsors-supporters --><!-- sponsors-supporters -->
+
 ## Contributing
 
 Pull requests welcome. See [CONTRIBUTING.md](CONTRIBUTING.md); first-time contributors sign the [CLA](CLA.md)
