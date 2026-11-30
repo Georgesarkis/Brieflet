@@ -35,6 +35,7 @@ class Brief:
     decisions: list[DecisionRecord]
     learned: list[LearnedFact]
     write_claude_md: bool
+    write_agents_md: bool         # same pointer for Codex, Cursor, Copilot (only if the repo has none)
     notes: list[str]
 
 
@@ -67,7 +68,8 @@ class GenerateBrief:
         records = self._decision_records(plan.candidates)
         facts = self._learned_facts()
         write_claude = not self.writes_into_repo or not self.repo.exists("CLAUDE.md")
-        return Brief(graph, labels, context, records, facts, write_claude, [*graph.notes, *self.notes])
+        write_agents = not self.writes_into_repo or not self.repo.exists("AGENTS.md")
+        return Brief(graph, labels, context, records, facts, write_claude, write_agents, [*graph.notes, *self.notes])
 
     # ---------------------------------------------------------------- steps
     def _ask(self, role: str, system: str, prompt: str, max_out: int) -> dict | None:

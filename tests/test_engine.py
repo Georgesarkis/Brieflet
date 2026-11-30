@@ -123,3 +123,20 @@ def test_footer_on_by_default_and_can_be_turned_off(tmp_path, monkeypatch):
     env = tmp_path / "env"
     brief_controller(r, FakeLLM(), env, log=lambda *a: None).run(brief_controller(r, FakeLLM(), env).plan())
     assert FOOTER not in (env / COMPONENTS).read_text()
+
+
+def test_agents_md_pointer_for_other_agents(tmp_path):
+    r = repo(tmp_path)
+    out = tmp_path / "out"
+    brief_controller(r, FakeLLM(), out, log=lambda *a: None).run(brief_controller(r, FakeLLM(), out).plan())
+    agents = (out / "AGENTS.md").read_text()
+    assert agents.startswith("# AGENTS.md") and "AI_CONTEXT.md" in agents and "LEARNED.md" in agents
+
+
+def test_existing_pointer_files_are_kept(tmp_path):
+    r = repo(tmp_path)
+    (r / "AGENTS.md").write_text("team rules\n")
+    job = brief_controller(r, FakeLLM(), None, log=lambda *a: None)
+    job.run(job.plan())
+    assert (r / "AGENTS.md").read_text() == "team rules\n"
+    assert (r / "CLAUDE.md").read_text().startswith("# CLAUDE.md")
