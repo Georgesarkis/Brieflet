@@ -235,6 +235,8 @@ h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-si
 .term pre { padding: 18px 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.75; color: #dfe6f1; }
 .term pre .c { color: var(--faint); }
 .term pre .p { color: var(--sky); user-select: none; }
+.term-note { color: var(--muted); margin-top: 12px; font-size: 14px; }
+.term-note code { font-family: var(--mono); font-size: .86em; color: #cfe9ff; }
 .panel[hidden] { display: none; }
 .req { margin-top: 28px; display: grid; gap: 14px; }
 .req div { display: flex; gap: 12px; color: var(--muted); font-size: 15.5px; }
@@ -509,12 +511,18 @@ h1 em { animation: in-em 1.2s var(--ease) .8s both; }
           <button role="tab" aria-selected="false" aria-controls="p-models" id="t-models" tabindex="-1">Models</button>
         </div>
         <div class="panel" role="tabpanel" id="p-docker" aria-labelledby="t-docker">
-          <div class="term"><div class="term-bar"><span>~/your-repo</span><button class="copy" data-copy="docker">Copy</button></div>
+          <div class="term"><div class="term-bar"><span>Linux · ~/your-repo</span><button class="copy" data-copy="docker">Copy</button></div>
 <pre id="docker"><span class="p">$ </span>docker run --rm -v "$PWD:/repo" --user "$(id -u):$(id -g)" \
     --add-host=host.docker.internal:host-gateway \
     ghcr.io/georgesarkis/brieflet
 <span class="c"># 7 components, 4 decision candidates, 13 model calls
 # Cost: $0 (local model).</span></pre></div>
+          <div class="term"><div class="term-bar"><span>macOS · Terminal</span><button class="copy" data-copy="docker-mac">Copy</button></div>
+<pre id="docker-mac"><span class="p">$ </span>docker run --rm -v "$PWD:/repo" ghcr.io/georgesarkis/brieflet</pre></div>
+          <div class="term"><div class="term-bar"><span>Windows · PowerShell</span><button class="copy" data-copy="docker-win">Copy</button></div>
+<pre id="docker-win"><span class="p">&gt; </span>docker run --rm -v "${PWD}:/repo" ghcr.io/georgesarkis/brieflet
+<span class="c"># cmd: use "%cd%:/repo" instead</span></pre></div>
+          <p class="term-note">Start Docker Desktop first and wait until it's running. <code>cd</code> into your repo; it's mounted at <code>/repo</code>. Ollama on your machine is reached via <code>host.docker.internal</code>.</p>
         </div>
         <div class="panel" role="tabpanel" id="p-pipx" aria-labelledby="t-pipx" hidden>
           <div class="term"><div class="term-bar"><span>~/your-repo</span><button class="copy" data-copy="pipx">Copy</button></div>
