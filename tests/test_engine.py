@@ -140,3 +140,15 @@ def test_existing_pointer_files_are_kept(tmp_path):
     job.run(job.plan())
     assert (r / "AGENTS.md").read_text() == "team rules\n"
     assert (r / "CLAUDE.md").read_text().startswith("# CLAUDE.md")
+
+
+def test_subscription_plugin_says_so(tmp_path, capsys):
+    """A free plugin on the user's own plan: no --yes needed, the CLI names the plan limits instead of 'local'."""
+    from brieflet.__main__ import main
+    from brieflet.infrastructure.llm import backends
+
+    class Sub:
+        paid, billing, default_models = False, "subscription", {"small": "s", "write": "w"}
+    backends.register("sub-test", Sub)
+    assert main(["init", str(repo(tmp_path)), "--llm", "sub-test", "--plan"]) == 0
+    assert "uses your subscription" in capsys.readouterr().out
