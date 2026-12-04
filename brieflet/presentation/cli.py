@@ -60,7 +60,8 @@ def main(argv=None) -> int:
     for n in plan.graph.notes:
         print(f"note: {n}")
     if not model.paid:
-        print("Cost: $0 (local model).")
+        print("Cost: $0 extra (uses your subscription's usage limits)." if getattr(model, "billing", "") == "subscription"
+              else "Cost: $0 (local model).")
     else:
         est = model.estimate_usd(plan.calls)
         print("Cost estimate (worst case): " + (f"${est:.3f}" if est is not None else "unknown (no price for this model)"))

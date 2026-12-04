@@ -24,6 +24,8 @@ class ModelGateway:
             raise ModelError(f"{backend}: set --small-model and --write-model")
         self.paid: bool = getattr(self.client, "paid", True)   # unknown = paid, so the money gate applies
         self.prices: dict = getattr(self.client, "prices", None) or {}
+        # how a $0 run is paid for: "local" (your hardware) or "subscription" (a plugin on your plan's usage limits)
+        self.billing: str = getattr(self.client, "billing", None) or ("api" if self.paid else "local")
         self.calls: list[dict] = []
 
     def model(self, role: str) -> str:

@@ -3,7 +3,8 @@
 Brieflet is local-first: the built-in backend is Ollama, free, on your machine. Other backends are plugins: a
 package registers a class under the `brieflet.llm_backends` entry point group (or calls `register()`), with
 `complete()`, `default_models = {"small": ..., "write": ...}`, `prices = {model: (usd_in, usd_out) per 1M}` and
-`paid = True`. A plugin backend counts as paid unless it says `paid = False`.
+`paid = True`. A plugin backend counts as paid unless it says `paid = False`. A backend may also say
+`billing = "subscription"` (free per call, uses the user's own plan limits; the CLI says so instead of "$0 local").
 """
 from __future__ import annotations
 
