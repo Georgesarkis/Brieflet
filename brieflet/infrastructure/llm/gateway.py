@@ -14,9 +14,16 @@ CHARS_PER_TOKEN = 3.5
 
 
 class ModelGateway:
-    def __init__(self, backend: str = "ollama", small: str | None = None, write: str | None = None, client=None):
+    def __init__(self, backend: str = "ollama", small: str | None = None, write: str | None = None, client=None,
+                 url: str | None = None):
         self.backend = backend
-        self.client = client or backend_class(backend)()
+        if client is None:
+            cls = backend_class(backend)
+            try:
+                client = cls(url=url) if url else cls()
+            except TypeError as e:
+                raise ModelError(f"{backend}: this backend takes no --llm-url") from e
+        self.client = client
         defaults = getattr(self.client, "default_models", None) or {}
         self.small = small or defaults.get("small")
         self.write = write or defaults.get("write")
@@ -24,6 +31,8 @@ class ModelGateway:
             raise ModelError(f"{backend}: set --small-model and --write-model")
         self.paid: bool = getattr(self.client, "paid", True)   # unknown = paid, so the money gate applies
         self.prices: dict = getattr(self.client, "prices", None) or {}
+        # how a $0 run is paid for: "local" (your hardware) or "subscription" (your plan's usage limits)
+        self.billing: str = getattr(self.client, "billing", None) or ("api" if self.paid else "local")
         self.calls: list[dict] = []
 
     def model(self, role: str) -> str:

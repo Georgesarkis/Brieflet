@@ -1,7 +1,8 @@
-"""brieflet init [repo] [--llm ollama] [--out DIR] [--plan] [--yes] [--no-footer]
-brieflet pr [repo] [--push-to BRANCH] [--llm ollama] [--yes] [--no-footer]   (PR bot: init + commit the docs)
+"""brieflet init [repo] [--llm ollama] [--llm-url URL] [--out DIR] [--plan] [--yes] [--no-footer]
+brieflet pr [repo] [--push-to BRANCH] [--llm ollama] [--llm-url URL] [--yes] [--no-footer]   (PR bot)
 
-Local (Ollama) is free and the default. A paid plugin backend prints an estimate first and only sends with --yes.
+Local (Ollama) is free and the default. `--llm-url` points at a model server on another machine (a GPU box on your
+network). A paid plugin backend prints an estimate first and only sends with --yes.
 """
 from __future__ import annotations
 
@@ -30,7 +31,11 @@ def parser() -> argparse.ArgumentParser:
 
 
 def _model_args(i: argparse.ArgumentParser) -> None:
-    i.add_argument("--llm", default="ollama", help="model backend: ollama (local, default) or an installed plugin")
+    i.add_argument("--llm", default="ollama",
+                   help="model backend: ollama (default), openai-compat (llama.cpp/vLLM/LM Studio) or an installed plugin")
+    i.add_argument("--llm-url", metavar="URL",
+                   help="model server, e.g. a GPU box on your network: http://gpu-box:11434 "
+                        "(default: OLLAMA_URL / BRIEFLET_LLM_URL, else this machine)")
     i.add_argument("--small-model")
     i.add_argument("--write-model")
     i.add_argument("--yes", action="store_true", help="allow paid model calls (plugin backends)")
@@ -44,7 +49,7 @@ def main(argv=None) -> int:
     if a.cmd == "pr":
         a.out, a.rev, a.plan = None, "HEAD", False
     try:
-        model = language_model(a.llm, a.small_model, a.write_model)
+        model = language_model(a.llm, a.small_model, a.write_model, a.llm_url)
     except ModelError as e:
         print(e)
         return 2
@@ -60,7 +65,9 @@ def main(argv=None) -> int:
     for n in plan.graph.notes:
         print(f"note: {n}")
     if not model.paid:
-        print("Cost: $0 (local model).")
+        billing = getattr(model, "billing", "local")
+        print("Cost: $0 extra (uses your subscription's usage limits)." if billing == "subscription"
+              else "Cost: $0 (local model).")
     else:
         est = model.estimate_usd(plan.calls)
         print("Cost estimate (worst case): " + (f"${est:.3f}" if est is not None else "unknown (no price for this model)"))

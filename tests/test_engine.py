@@ -90,7 +90,7 @@ def test_paid_plugin_needs_yes(tmp_path, capsys):
 def test_only_local_backend_built_in(tmp_path, capsys):
     from brieflet.__main__ import main
     from brieflet.infrastructure.llm import backends
-    assert set(backends.BUILT_IN) == {"ollama"}
+    assert set(backends.BUILT_IN) == {"ollama", "openai-compat"}   # both self-hosted, free
     assert main(["init", str(repo(tmp_path)), "--llm", "no-such-backend"]) == 2
     assert "unknown backend no-such-backend" in capsys.readouterr().out
 

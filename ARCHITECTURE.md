@@ -84,7 +84,7 @@ The benchmark uses the engine as a library: `brieflet.domain.learned` (fact rule
 | support a new manifest type or language | a reader in `infrastructure/generic/manifests.py` (`READERS`) |
 | teach it a new database / queue / image | `infrastructure/generic/tech.py` (data only) |
 | a repo type with its own model of the system (like Aspire) | a `ComponentScanner` + `DecisionScanner` in `infrastructure/<name>/`, put in the chain in `bootstrap.py` |
-| add a model backend | a plugin package: a class with `complete()`, `default_models`, `prices`, `paid`, registered under the `brieflet.llm_backends` entry point group (see `infrastructure/llm/backends.py`) |
+| add a model backend | a plugin package: a class with `complete()`, `default_models`, `prices`, `paid`, registered under the `brieflet.llm_backends` entry point group (see `infrastructure/llm/backends.py`). Optional: `__init__(url=...)` for `--llm-url`, `billing = "subscription"` |
 | add a benchmark reader / judge | a plugin package: `run()` under `brieflet.bench_runners`, `ask()` under `brieflet.bench_judges`, prices under `brieflet.bench_prices` |
 | change what a generated doc looks like | its view in `presentation/views/` (only there) |
 | change a rule (scoring, pruning, cost) | `domain/`, with a unit test, no mocks needed |

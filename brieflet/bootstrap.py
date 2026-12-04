@@ -31,9 +31,10 @@ def brief_controller(repo: Path, model: LanguageModel, out: Path | None = None, 
     return BriefController(use_case, DiskFolder(out), footer_from_env() if footer is None else footer)
 
 
-def language_model(backend: str, small: str | None = None, write: str | None = None) -> LanguageModel:
-    """Raises ModelError for an unknown backend or missing model names."""
-    return ModelGateway(backend, small, write)
+def language_model(backend: str, small: str | None = None, write: str | None = None,
+                   url: str | None = None) -> LanguageModel:
+    """Raises ModelError for an unknown backend, missing model names, or a URL the backend can't use."""
+    return ModelGateway(backend, small, write, url=url)
 
 
 def pr_docs(repo: Path, write_docs: Callable[[], list[str]]) -> UpdatePrDocs:

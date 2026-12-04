@@ -142,7 +142,20 @@ brieflet init --small-model qwen3.5:9b --write-model qwen3.5:9b   # other Ollama
 ```
 
 With Docker, add the same arguments after the image name, e.g. `... ghcr.io/georgesarkis/brieflet init --plan`.
-Ollama on another machine: set `OLLAMA_URL` (Docker: `-e OLLAMA_URL=http://my-gpu-box:11434`).
+### Use a GPU on another machine
+
+No GPU on your laptop? Point Brieflet at a model server on another machine in your network (or over a VPN like
+Tailscale). Still local, still $0.
+
+```
+brieflet init --llm-url http://my-gpu-box:11434                  # Ollama on another machine
+brieflet init --llm openai-compat --llm-url http://my-gpu-box:8080 --small-model qwen3.5-9b --write-model qwen3.5-27b
+```
+
+- `ollama` (default): set `OLLAMA_HOST=0.0.0.0` on the GPU machine so it listens on the network.
+- `openai-compat`: any server with the OpenAI chat API: llama.cpp `llama-server`, vLLM, LM Studio, LocalAI.
+  Model names are the server's own. A server key goes in `BRIEFLET_LLM_KEY`. Hosted pay-per-token APIs are refused here.
+- Instead of `--llm-url` you can set `OLLAMA_URL` / `BRIEFLET_LLM_URL` (Docker: `-e OLLAMA_URL=http://my-gpu-box:11434`).
 
 Other model backends plug in through the `brieflet.llm_backends` entry point group (see
 [ARCHITECTURE.md](ARCHITECTURE.md)). A paid backend prints a cost estimate first and needs `--yes`.
