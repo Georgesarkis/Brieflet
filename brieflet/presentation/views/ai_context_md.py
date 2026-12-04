@@ -12,8 +12,9 @@ FILE = "AI_CONTEXT.md"
 MAX_CHARS = 7000
 
 
-def render(graph: ComponentGraph, labels: dict[str, str], ctx: ContextDraft) -> tuple[str, bool]:
-    """→ (markdown, was it cut to MAX_CHARS)."""
+def render(graph: ComponentGraph, labels: dict[str, str], ctx: ContextDraft,
+           has_decisions: bool = True) -> tuple[str, bool]:
+    """→ (markdown, was it cut to MAX_CHARS). No decision records → no DECISIONS.md link (it would be broken)."""
     where = [f"- **{topic}** → " + ", ".join(f"`{p}`" for p in paths) for topic, paths in ctx.where]
     talk = [f"- {t}" for t in ctx.how_they_talk]
     txt = "\n".join([
@@ -26,7 +27,7 @@ def render(graph: ComponentGraph, labels: dict[str, str], ctx: ContextDraft) -> 
         f"Diagram: [{COMPONENTS}]({COMPONENTS}).", "",
         "## How they talk", "", *(talk or ["- see the arrows in the diagram"]), "",
         "## Where to look for X", "", *(where or ["- (no verified entries)"]), "",
-        "## More", "", f"- Architecture decisions: [{DECISIONS}]({DECISIONS})",
+        "## More", "", *([f"- Architecture decisions: [{DECISIONS}]({DECISIONS})"] if has_decisions else []),
         f"- Facts found in the code later: [{LEARNED}]({LEARNED})", ""])
     if len(txt) <= MAX_CHARS:
         return txt, False

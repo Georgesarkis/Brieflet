@@ -156,6 +156,8 @@ Other model backends plug in through the `brieflet.llm_backends` entry point gro
   `Cargo.toml`, `pom.xml`, `build.gradle`, `*.csproj`, `composer.json`, `Gemfile`), Docker Compose services,
   Dockerfiles, entry points and the dependencies between projects. Known images and client libraries (Postgres,
   Redis, Kafka, RabbitMQ, …) become infrastructure boxes. A repo with no manifests gets one box per top code folder.
+- **Git submodules** are read too, at the commit the repo pins (check them out first: `git submodule update --init
+  --recursive`; one that isn't checked out is reported in the output).
 - **Big monorepos** (100+ packages): the diagram keeps 15 boxes. Apps and the biggest and most used libraries stay;
   the rest become one group box per folder (`packages/*`). Examples, tests, docs, `node_modules` and dev-tool
   containers nobody calls are left out.

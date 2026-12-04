@@ -49,6 +49,7 @@ class GenerateBrief:
     def plan(self) -> BriefPlan:
         """What would run, without calling a model."""
         graph = self.components.scan(self.snapshot)
+        graph.notes[:0] = [n for n in getattr(self.snapshot, "notes", []) if n not in graph.notes]  # e.g. skipped submodule
         if graph.is_empty:
             raise NoComponentsFound("No components found: no .NET Aspire AppHost, package manifests, compose file or code folders.")
         cands = self.decisions.scan(self.snapshot, graph)[:MAX_RECORDS]
