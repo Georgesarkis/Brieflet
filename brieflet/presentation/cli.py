@@ -71,7 +71,11 @@ def main(argv=None) -> int:
         print("Refused: this backend costs money. Re-run with --yes after reading the estimate.")
         return 2
     if a.cmd == "init":
-        print(json.dumps(job.run(plan).as_dict(), indent=1))
+        try:
+            print(json.dumps(job.run(plan).as_dict(), indent=1))
+        except ModelError as e:
+            print(e)
+            return 2
         return 0
     try:
         result = pr_docs(Path(a.repo), lambda: job.run(plan).files).run(a.push_to)

@@ -152,3 +152,22 @@ def test_subscription_plugin_says_so(tmp_path, capsys):
     backends.register("sub-test", Sub)
     assert main(["init", str(repo(tmp_path)), "--llm", "sub-test", "--plan"]) == 0
     assert "uses your subscription" in capsys.readouterr().out
+
+
+def test_every_model_call_failing_is_an_error_not_empty_docs(tmp_path, capsys):
+    """A writer that can't run (CLI not found, not logged in, server down) must not 'succeed' with no model output."""
+    from brieflet.__main__ import main
+    from brieflet.application.ports import ModelError
+    from brieflet.infrastructure.llm import backends
+
+    class Broken:
+        paid, default_models = False, {"small": "s", "write": "w"}
+
+        def complete(self, *a):
+            raise ModelError("claude: [WinError 193] %1 is not a valid Win32 application")
+    backends.register("broken-test", Broken)
+    r = repo(tmp_path)
+    assert main(["init", str(r), "--llm", "broken-test"]) == 2
+    out = capsys.readouterr().out
+    assert "every model call failed" in out and "WinError 193" in out
+    assert not (r / "AI_CONTEXT.md").exists()
