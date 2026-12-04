@@ -45,6 +45,7 @@ class GenerateBrief:
         self.snapshot, self.components, self.decisions = snapshot, components, decisions
         self.model, self.repo, self.writes_into_repo, self.log = model, repo, writes_into_repo, log
         self.notes: list[str] = []
+        self.calls_ok = self.calls_failed = 0
 
     def plan(self) -> BriefPlan:
         """What would run, without calling a model."""
@@ -65,6 +66,7 @@ class GenerateBrief:
         self.log(f"AI_CONTEXT ({self.model.write}) …")
         answer = self._ask(WRITE, P.CONTEXT_SYSTEM, P.context_prompt(graph, labels, self.snapshot.files), P.MAX_OUT["context"])
         context = context_from(answer, self._path_in_repo, self.notes)
+        self._stop_if_model_never_answered()
         self.log(f"{len(plan.candidates)} decision records ({self.model.write}) …")
         records = self._decision_records(plan.candidates)
         facts = self._learned_facts()
@@ -75,10 +77,20 @@ class GenerateBrief:
     # ---------------------------------------------------------------- steps
     def _ask(self, role: str, system: str, prompt: str, max_out: int) -> dict | None:
         try:
-            return self.model.ask_json(role, system, prompt, max_out)[0]
+            answer = self.model.ask_json(role, system, prompt, max_out)[0]
         except ModelError as e:
+            self.calls_failed += 1
             self.notes.append(f"model call failed ({role}): {e}")
             return None
+        self.calls_ok += 1
+        return answer
+
+    def _stop_if_model_never_answered(self) -> None:
+        """Labels + AI_CONTEXT both failed (backend not found, not logged in, server down): writing docs from no model
+        output would look like success. Stop loudly instead, before any file is written."""
+        if self.calls_failed and not self.calls_ok:
+            first = next((n for n in self.notes if n.startswith("model call failed")), "")
+            raise ModelError(f"every model call failed, no docs written. {first}")
 
     def _path_in_repo(self, p: str) -> bool:
         return self.snapshot.has(p) or self.snapshot.has_dir(p)
