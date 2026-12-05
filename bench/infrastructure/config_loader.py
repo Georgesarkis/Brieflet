@@ -38,3 +38,23 @@ def load(path: str | Path) -> BenchConfig:
         refs = qfile.with_name(qfile.stem + ".refs.yaml")
         cfg.refs[repo] = (_yaml(refs) or {}) if refs.exists() else {}
     return cfg
+
+
+def sibling_configs(cfg: BenchConfig, cfg_path: Path) -> list[BenchConfig]:
+    """Every bench config next to this one (this one included, as `cfg`) that writes into the same results root
+    and already has runs. A broken neighbour config is skipped: it must not break this page."""
+    out = []
+    for f in sorted(cfg.dir.glob("*.yaml")):
+        try:
+            if f.resolve() == cfg_path:
+                c = cfg
+            else:
+                data = _yaml(f) or {}
+                if not isinstance(data, dict) or "repos" not in data or "results" not in data:
+                    continue
+                c = load(f)
+        except Exception:  # noqa: BLE001
+            continue
+        if c.results_dir.parent == cfg.results_dir.parent and (c.results_dir / "runs.jsonl").exists():
+            out.append(c)
+    return out

@@ -9,8 +9,9 @@ import argparse
 import json
 from pathlib import Path
 
-from ..application.generate_brief import NoComponentsFound
-from ..application.ports import ModelError, RepoUnreadable
+from ..application.cost_check import CostCheck, check_cost
+from ..application.generate_brief import BriefPlan, NoComponentsFound
+from ..application.ports import LanguageModel, ModelError, RepoUnreadable
 
 
 def parser() -> argparse.ArgumentParser:
@@ -39,48 +40,47 @@ def _model_args(i: argparse.ArgumentParser) -> None:
 
 
 def main(argv=None) -> int:
+    """Controller: parse → plan (no model call) → show cost → money gate → run init or the PR bot."""
     from ..bootstrap import brief_controller, language_model, pr_docs
     a = parser().parse_args(argv)
     if a.cmd == "pr":
         a.out, a.rev, a.plan = None, "HEAD", False
     try:
         model = language_model(a.llm, a.small_model, a.write_model)
-    except ModelError as e:
-        print(e)
-        return 2
-    try:
         job = brief_controller(Path(a.repo), model, Path(a.out) if a.out else None, a.rev,
                                footer=False if a.no_footer else None)
         plan = job.plan()
-    except (RepoUnreadable, NoComponentsFound) as e:
+    except (ModelError, RepoUnreadable, NoComponentsFound) as e:
         print(e)
         return 2
-    print(f"{len(plan.graph.components)} components, {len(plan.candidates)} decision candidates, {len(plan.calls)} model calls "
-          f"({a.llm}: small={model.small}, write={model.write}).")
-    for n in plan.graph.notes:
-        print(f"note: {n}")
-    if not model.paid:
-        print("Cost: $0 extra (uses your subscription's usage limits)." if getattr(model, "billing", "") == "subscription"
-              else "Cost: $0 (local model).")
-    else:
-        est = model.estimate_usd(plan.calls)
-        print("Cost estimate (worst case): " + (f"${est:.3f}" if est is not None else "unknown (no price for this model)"))
+    cost = check_cost(model, plan.calls)
+    _print_plan(a.llm, model, plan, cost)
     if a.plan:
         return 0
-    if model.paid and not a.yes:
+    if cost.blocks(approved=a.yes):
         print("Refused: this backend costs money. Re-run with --yes after reading the estimate.")
         return 2
-    if a.cmd == "init":
-        try:
-            print(json.dumps(job.run(plan).as_dict(), indent=1))
-        except ModelError as e:
-            print(e)
-            return 2
-        return 0
     try:
-        result = pr_docs(Path(a.repo), lambda: job.run(plan).files).run(a.push_to)
-    except (RepoUnreadable, ModelError) as e:
+        if a.cmd == "init":
+            result = job.run(plan)
+        else:
+            result = pr_docs(Path(a.repo), lambda: job.run(plan).files).run(a.push_to)
+    except (ModelError, RepoUnreadable) as e:
         print(e)
         return 2
     print(json.dumps(result.as_dict(), indent=1))
     return 0
+
+
+def _print_plan(backend: str, model: LanguageModel, plan: BriefPlan, cost: CostCheck) -> None:
+    print(f"{len(plan.graph.components)} components, {len(plan.candidates)} decision candidates, {len(plan.calls)} model calls "
+          f"({backend}: small={model.small}, write={model.write}).")
+    for n in plan.graph.notes:
+        print(f"note: {n}")
+    print(_cost_line(cost))
+
+
+def _cost_line(cost: CostCheck) -> str:
+    if not cost.paid:
+        return "Cost: $0 extra (uses your subscription's usage limits)." if cost.subscription else "Cost: $0 (local model)."
+    return "Cost estimate (worst case): " + (f"${cost.usd:.3f}" if cost.usd is not None else "unknown (no price for this model)")

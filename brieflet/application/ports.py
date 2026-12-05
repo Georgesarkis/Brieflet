@@ -23,6 +23,7 @@ class RepoUnreadable(RuntimeError):
 class RepoSnapshot(Protocol):
     """Read-only view of a repo at one commit."""
     files: list[str]
+    notes: list[str]               # what could not be read, e.g. a submodule that isn't checked out
 
     def has(self, path: str) -> bool: ...
     def has_dir(self, path: str) -> bool: ...
@@ -49,6 +50,7 @@ class LanguageModel(Protocol):
     small: str
     write: str
     paid: bool
+    billing: str                   # "local" | "subscription" | "api"
     calls: list[dict]
 
     def ask_json(self, role: str, system: str, prompt: str, max_out: int) -> tuple[dict | None, str]: ...

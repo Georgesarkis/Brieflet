@@ -19,7 +19,7 @@ builder.Build().Run();
 
 class FakeLLM:
     """LanguageModel port, offline."""
-    small, write, paid = "fake-small", "fake-write", False
+    small, write, paid, billing = "fake-small", "fake-write", False, "local"
 
     def __init__(self):
         self.calls = []

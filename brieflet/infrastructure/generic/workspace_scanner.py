@@ -15,7 +15,8 @@ from __future__ import annotations
 from ...domain.components import MAX_BOXES, Component, ComponentGraph, Link
 from .compose import read_services
 from .grouping import collapse
-from .manifests import Project, main_part, norm, read_projects, skipped
+from .manifests import read_projects
+from .projects import Project, main_part, norm, skipped
 from .tech import INFRA, client_tech, image_tech
 
 CODE_EXT = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".go", ".rs", ".java", ".kt", ".cs", ".rb", ".php", ".swift",
