@@ -29,6 +29,11 @@ class LearnedFact:
         return self.path.lower(), re.sub(r"\W+", " ", self.fact.lower()).strip()
 
 
+def file_of(path: str) -> str:
+    """The file part of a fact's path: 'src/a.py:120' or 'docs/x.md#setup' → the file to check on disk."""
+    return path.split(":")[0].split("#")[0]
+
+
 def parse_facts(text: str) -> list[LearnedFact]:
     out = []
     for line in (text or "").splitlines():

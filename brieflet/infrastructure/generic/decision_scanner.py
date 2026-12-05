@@ -11,7 +11,8 @@ import re
 from ...domain.components import ComponentGraph
 from ...domain.decisions import DecisionCandidate
 from .compose import compose_files
-from .manifests import RUNNERS, main_part, read_projects, skipped
+from .manifests import read_projects
+from .projects import RUNNERS, main_part, skipped
 from .tech import INFRA, client_tech
 
 # key, type, reason, file-name regex (matched on the whole path)

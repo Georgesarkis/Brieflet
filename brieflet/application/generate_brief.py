@@ -50,7 +50,7 @@ class GenerateBrief:
     def plan(self) -> BriefPlan:
         """What would run, without calling a model."""
         graph = self.components.scan(self.snapshot)
-        graph.notes[:0] = [n for n in getattr(self.snapshot, "notes", []) if n not in graph.notes]  # e.g. skipped submodule
+        graph.notes[:0] = [n for n in self.snapshot.notes if n not in graph.notes]  # e.g. skipped submodule
         if graph.is_empty:
             raise NoComponentsFound("No components found: no .NET Aspire AppHost, package manifests, compose file or code folders.")
         cands = self.decisions.scan(self.snapshot, graph)[:MAX_RECORDS]
@@ -109,6 +109,6 @@ class GenerateBrief:
     def _learned_facts(self) -> list[LearnedFact]:
         """Keep what assistants added to LEARNED.md, drop lines whose files are gone."""
         old = learned.parse_facts(self.repo.read(learned.FILE) or "")
-        kept, dropped = learned.prune(old, lambda p: self.repo.exists(p.split(":")[0].split("#")[0]))
+        kept, dropped = learned.prune(old, lambda p: self.repo.exists(learned.file_of(p)))
         self.notes += [f"LEARNED.md dropped: {d}" for d in dropped]
         return kept

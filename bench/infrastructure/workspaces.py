@@ -126,7 +126,7 @@ def _sh(cmd: str, d: Path) -> subprocess.CompletedProcess:
 
 def _exists_in(root: Path, rel: str) -> bool:
     root = Path(root).resolve()
-    p = (root / rel.split(":")[0].split("#")[0]).resolve()
+    p = (root / L.file_of(rel)).resolve()
     return (p == root or root in p.parents) and p.exists()
 
 

@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from .manifests import normalize, side, skipped
+from .projects import normalize, side, skipped
 
 COMPOSE_RE = re.compile(r"^(docker-)?compose(\.[\w-]+)?\.ya?ml$")
 URL_HOST_RE = re.compile(r"(?:(\w+)://)?(?:[^@/\s:\"']+(?::[^@/\s\"']*)?@)?([a-z][a-z0-9_-]*)(?::\d+)")

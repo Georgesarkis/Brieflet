@@ -3,15 +3,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import yaml
-
 from .application.judge_answers import SYSTEM as JUDGE_SYSTEM
 from .application.judge_answers import JudgeAnswers
 from .application.learning_pass import LearningPass
 from .application.plan_benchmark import PlanBenchmark
 from .application.ports import JudgeClient, RunnerFactory
 from .application.run_benchmark import RunBenchmark
-from .infrastructure.config_loader import load
+from .infrastructure.config_loader import load, sibling_configs
 from .infrastructure.judge_clients import JudgeClients
 from .infrastructure.notifier import CommandNotifier
 from .infrastructure.results_store import JsonlResults
@@ -41,21 +39,8 @@ class BenchApp:
 
     def siblings(self) -> list[tuple]:
         """(config, results) for every bench config next to this one that writes into the same results root."""
-        out = []
-        for f in sorted(self.cfg.dir.glob("*.yaml")):
-            try:
-                if f.resolve() == self.cfg_path:
-                    c = self.cfg
-                else:
-                    data = yaml.safe_load(open(f, encoding="utf-8")) or {}
-                    if not isinstance(data, dict) or "repos" not in data or "results" not in data:
-                        continue
-                    c = load(f)
-            except Exception:  # noqa: BLE001 - a broken neighbour config must not break this page
-                continue
-            if c.results_dir.parent == self.cfg.results_dir.parent and (c.results_dir / "runs.jsonl").exists():
-                out.append((c, self.store if c is self.cfg else JsonlResults(c.results_dir)))
-        return out
+        return [(c, self.store if c is self.cfg else JsonlResults(c.results_dir))
+                for c in sibling_configs(self.cfg, self.cfg_path)]
 
     def plan(self) -> PlanBenchmark:
         return PlanBenchmark(self.cfg, self.store)
