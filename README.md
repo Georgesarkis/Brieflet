@@ -36,7 +36,7 @@ the [tester report](https://github.com/Georgesarkis/Brieflet/issues/new?template
 
 ## Quick start
 
-You need [Ollama](https://ollama.com) running with the two default models (one time, ~6 GB):
+You need [Ollama](https://ollama.com) running with the two default models (one time, ~11 GB):
 
 ```
 ollama pull qwen3.5:9b
@@ -147,6 +147,31 @@ Ollama on another machine: set `OLLAMA_URL` (Docker: `-e OLLAMA_URL=http://my-gp
 
 Other model backends plug in through the `brieflet.llm_backends` entry point group (see
 [ARCHITECTURE.md](ARCHITECTURE.md)). A paid backend prints a cost estimate first and needs `--yes`.
+
+## Better writer (optional): Ternary Bonsai 2.5
+
+Brieflet uses **Ternary Bonsai 2.5 27B** (PrismML) to write the docs when your machine serves it, and the 1-bit
+Bonsai from Ollama otherwise. `brieflet init --plan` shows which one it picked (`write=…`). Ollama can't run Bonsai 2.5
+yet, so it runs in PrismML's llama.cpp server on the same machine (~6–7.5 GB download, about 8–10 GB of GPU or
+unified memory). PrismML's demo sets it up with prebuilt binaries:
+
+```
+git clone https://github.com/PrismML-Eng/Bonsai-demo.git
+```
+
+```
+cd Bonsai-demo && ./setup.sh
+```
+
+```
+BONSAI_CTX=16384 ./scripts/start_llama_server.sh
+```
+
+(Windows: `.\setup.ps1` and `.\scripts\start_llama_server.ps1` in PowerShell, with `$env:BONSAI_CTX="16384"` first.)
+Leave it running; Brieflet finds it on `http://127.0.0.1:8080` (other port: set `LLAMACPP_URL`). The model files are
+on [prism-ml/Ternary-Bonsai-2.5-27B-GGUF](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF) (`PTQ1_0` is
+the smallest, 6 GB, fastest on NVIDIA GPUs). The server must run on the same machine; Docker reaches it through
+`host.docker.internal`. Labels still come from `qwen3.5:9b` in Ollama.
 
 ## How it works
 

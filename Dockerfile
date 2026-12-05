@@ -12,6 +12,7 @@ COPY pyproject.toml README.md LICENSE NOTICE /src/
 COPY brieflet /src/brieflet
 RUN pip install --no-cache-dir /src && rm -rf /src
 ENV OLLAMA_URL=http://host.docker.internal:11434 \
+    LLAMACPP_URL=http://host.docker.internal:8080 \
     HOME=/tmp
 WORKDIR /repo
 ENTRYPOINT ["brieflet"]
