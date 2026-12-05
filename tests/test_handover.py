@@ -124,3 +124,21 @@ def test_no_handover_flag(tmp_path, monkeypatch):
     assert main(["init", str(repo(tmp_path)), "--out", str(out), "--no-handover"]) == 0
     assert not (out / "HANDOVER.md").exists()
     assert "HANDOVER.md" not in (out / "CLAUDE.md").read_text()          # no dead link
+
+
+def test_section_plugin_adds_markdown_and_prompt(tmp_path):
+    from brieflet.infrastructure.generic import handover_scanner as hs
+
+    class Plugin:
+        def scan(self, snapshot):
+            return {"title": "CI/CD handover", "markdown": ["- runs on a self-hosted box"], "prompt": ["self-hosted runner"]}
+    hs.register_section(Plugin())
+    try:
+        llm = FakeLLM({"summary": "s"})
+        job = brief_controller(repo(tmp_path), llm, tmp_path / "out", log=lambda *a: None)
+        job.run(job.plan())
+    finally:
+        hs._registered.clear()
+    txt = (tmp_path / "out" / "HANDOVER.md").read_text()
+    assert "## CI/CD handover\n\n- runs on a self-hosted box" in txt
+    assert any("CI/CD HANDOVER:\n- self-hosted runner" in c["prompt"] for c in llm.calls)

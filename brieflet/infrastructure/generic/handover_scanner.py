@@ -10,7 +10,9 @@ import re
 import tomllib
 from pathlib import PurePosixPath
 
-from ...domain.handover import Command, HandoverFacts, Owner, Workflow
+from importlib.metadata import entry_points
+
+from ...domain.handover import Command, ExtraSection, HandoverFacts, Owner, Workflow
 from .projects import skipped
 
 MAX_DEPTH = 3            # folders deeper than this are not looked at for commands / ship files
@@ -38,6 +40,20 @@ LICENSE_KINDS = (("GNU AFFERO", "AGPL-3.0"), ("GNU LESSER", "LGPL"), ("GNU GENER
 SECRET_REF = re.compile(r"(?<![\w.-])secrets\.([A-Za-z_][A-Za-z0-9_]*)")   # not steps.get-secrets.outputs
 
 
+PLUGIN_GROUP = "brieflet.handover_sections"
+_registered: list = []
+
+
+def register_section(plugin) -> None:
+    """Add a section plugin at runtime (tests, plugins without packaging). A plugin has
+    scan(snapshot) -> {"title": str, "markdown": [lines], "prompt": [lines]} or None."""
+    _registered.append(plugin)
+
+
+def _section_plugins() -> list:
+    return [*_registered, *(ep.load()() for ep in entry_points(group=PLUGIN_GROUP))]
+
+
 def depth(path: str) -> int:
     return path.count("/")
 
@@ -56,6 +72,11 @@ class HandoverScanner:
         facts.ship = [f for f in files if depth(f) <= MAX_DEPTH and SHIP_NAMES.search(f)][:25]
         facts.env_files = [f for f in files if ENV_NAMES.search(f)][:10]
         facts.docs = sorted((f for f in files if depth(f) <= 2 and DOC_NAMES.search(f)), key=lambda f: (depth(f), f))[:15]
+        for plugin in _section_plugins():
+            got = plugin.scan(snapshot)
+            if isinstance(got, dict) and got.get("title"):
+                facts.extra.append(ExtraSection(str(got["title"]), [str(x) for x in got.get("markdown") or []],
+                                                [str(x) for x in got.get("prompt") or []]))
         return facts
 
 

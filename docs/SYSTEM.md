@@ -20,7 +20,7 @@ reads a page instead of digging through the code for every question.
 
 What it writes into the repo: `AI_CONTEXT.md` (the brief), `docs/architecture/components.md` (Mermaid diagram),
 `docs/decisions/` + `DECISIONS.md` (decision records), `HANDOVER.md` (run, CI, owners, decisions, risks for a team
-taking over), `LEARNED.md`, and `CLAUDE.md` / `AGENTS.md` pointers (only if
+taking over; plugins can add sections through the `brieflet.handover_sections` entry point), `LEARNED.md`, and `CLAUDE.md` / `AGENTS.md` pointers (only if
 the repo has none).
 
 ## Components

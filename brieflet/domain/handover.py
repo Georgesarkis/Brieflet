@@ -32,6 +32,15 @@ class Owner:
 
 
 @dataclass
+class ExtraSection:
+    """A section a plugin adds to HANDOVER.md (e.g. Brieflet Pro's CI/CD handover): its Markdown and the facts the
+    model gets for the risks and checklists."""
+    title: str
+    markdown: list[str] = field(default_factory=list)
+    prompt: list[str] = field(default_factory=list)
+
+
+@dataclass
 class HandoverFacts:
     toolchain: list[str] = field(default_factory=list)   # "Node 24 (`.nvmrc`)"
     commands: list[Command] = field(default_factory=list)
@@ -45,6 +54,7 @@ class HandoverFacts:
     ship: list[str] = field(default_factory=list)        # Dockerfiles, compose, Helm, Terraform, installers, …
     env_files: list[str] = field(default_factory=list)   # .env.example and friends
     docs: list[str] = field(default_factory=list)        # README / CONTRIBUTING / SECURITY files
+    extra: list[ExtraSection] = field(default_factory=list)   # from `brieflet.handover_sections` plugins
 
     @property
     def is_empty(self) -> bool:

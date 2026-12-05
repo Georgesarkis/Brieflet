@@ -108,5 +108,6 @@ def handover_prompt(f: HandoverFacts, graph: ComponentGraph, labels: dict[str, s
         block("SHIPPING FILES", f.ship),
         block("ENV TEMPLATES", f.env_files),
         block("DECISION RECORDS", [f"{d.title} (confidence {d.confidence})" for d in decisions]),
+        *[block(x.title.upper(), x.prompt) for x in f.extra if x.prompt],
     ]
     return "\n\n".join(parts)[:MAX_HANDOVER_PROMPT]

@@ -12,7 +12,7 @@ from .ai_context_md import FILE as AI_CONTEXT
 from .components_md import FILE as COMPONENTS
 from .decisions_md import INDEX as DECISIONS
 
-MAX_CHARS = 16000
+MAX_CHARS = 20000
 MAX_OWNERS = 12
 
 
@@ -54,6 +54,7 @@ def render(h: Handover, graph: ComponentGraph, decisions: list[DecisionRecord]) 
            ", ".join(f"`{s}`" for s in f.ci_secrets), ""] if f.ci_secrets else []),
         *(["**Shipping files** (containers, installers, infrastructure):", "",
            *[f"- `{x}`" for x in f.ship], ""] if f.ship else []),
+        *[line for x in f.extra for line in (f"## {x.title}", "", *x.markdown, "")],
         "## Who owns what", "",
         *([f"From `{f.owners_file}` (owners with the most paths first):", "",
            "| Owner | Paths | Examples |", "|---|---|---|", *owners, ""] if owners
