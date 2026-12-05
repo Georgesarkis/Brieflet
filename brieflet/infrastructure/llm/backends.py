@@ -22,7 +22,7 @@ BONSAI_25 = re.compile(r"bonsai[-_ ]?2\.5|bonsai25", re.I)   # an Ollama-compati
 class OllamaBackend:
     """Local models: Ollama, plus a llama.cpp server on this machine when one is running.
 
-    Default writer: Ternary Bonsai 27B ("Bonsai 2.5") when this machine serves it (a llama.cpp server with a Bonsai
+    Default writer: Ternary Bonsai 2.5 27B when this machine serves it (a llama.cpp server with a Bonsai
     model, or an Ollama-compatible server that lists `bonsai-2.5…`), otherwise Bonsai 27B 1-bit from Ollama.
     """
     paid = False

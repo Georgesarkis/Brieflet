@@ -101,8 +101,8 @@ brieflet init .
 ```
 
 It prints JSON with the files it wrote and any notes.
-Optional better writer: run Ternary Bonsai 27B in a llama.cpp server on the same machine and Brieflet uses it
-automatically ([README](../README.md#better-writer-optional-ternary-bonsai-27b)). Without a GPU, a big repo can take 10–40 minutes.
+Optional better writer: run Ternary Bonsai 2.5 in a llama.cpp server on the same machine and Brieflet uses it
+automatically ([README](../README.md#better-writer-optional-ternary-bonsai-25)). Without a GPU, a big repo can take 10–40 minutes.
 Low on RAM: `brieflet init . --small-model qwen3.5:9b --write-model qwen3.5:9b`.
 
 5. Open `AI_CONTEXT.md` and `docs/architecture/components.md` and check they describe your repo. Commit them if you

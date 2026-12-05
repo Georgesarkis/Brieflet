@@ -1,6 +1,6 @@
 """A llama.cpp server (`llama-server`) on this machine, through its OpenAI-style API.
 
-Used for local models that Ollama can't run, e.g. Ternary Bonsai 27B (needs a newer llama.cpp than Ollama ships).
+Used for local models that Ollama can't run, e.g. Ternary Bonsai 2.5 27B (needs a newer llama.cpp than Ollama ships).
 Same machine only: the open core never sends code to another computer. A GPU box on the network is a Brieflet Pro
 feature, so a non-local LLAMACPP_URL is ignored here.
 """

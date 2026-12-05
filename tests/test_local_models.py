@@ -51,10 +51,10 @@ def test_nothing_found_keeps_bonsai_1bit_from_ollama(net):
 
 def test_llamacpp_server_with_bonsai_becomes_the_writer(net):
     routes, posts = net
-    routes["http://127.0.0.1:8080/v1/models"] = {"data": [{"id": "Ternary-Bonsai-27B-PQ2_0.gguf"}]}
+    routes["http://127.0.0.1:8080/v1/models"] = {"data": [{"id": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"}]}
     b = backend()
-    assert b.default_models == {"small": "qwen3.5:9b", "write": "Ternary-Bonsai-27B-PQ2_0.gguf"}
-    assert b.complete("Ternary-Bonsai-27B-PQ2_0.gguf", "s", "p", 10) == ('{"ok": 1}', 7, 3)
+    assert b.default_models == {"small": "qwen3.5:9b", "write": "Ternary-Bonsai-2.5-27B-PTQ1_0.gguf"}
+    assert b.complete("Ternary-Bonsai-2.5-27B-PTQ1_0.gguf", "s", "p", 10) == ('{"ok": 1}', 7, 3)
     assert b.complete("qwen3.5:9b", "s", "p", 10) == ('{"ok": 2}', 5, 1)        # labels still go to Ollama
     assert posts[0][0].endswith("/v1/chat/completions") and posts[1][0].endswith("/api/chat")
 
