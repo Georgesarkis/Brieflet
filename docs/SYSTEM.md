@@ -24,48 +24,26 @@ the repo has none).
 
 ## Components
 
+What happens on `brieflet init` (and on every pull request with `brieflet pr`):
+
 ```mermaid
 flowchart LR
-  user([Developer or CI]) --> cli
+  repo[(Your repo)] --> scan[1 Scan the code<br/>manifests, Compose,<br/>Dockerfiles, .NET Aspire]
+  scan --> cost{2 Cost check<br/>local = $0}
+  cost --> llm[3 Local model writes<br/>names, brief, records]
+  llm --> check[4 Check answers<br/>drop wrong paths, secrets]
+  check --> out[5 Brief files<br/>AI_CONTEXT.md, diagram,<br/>decisions, LEARNED.md]
+  out -->|committed, refreshed on every PR| repo
+  agent([Any AI agent]) -->|reads first| out
+```
 
-  subgraph presentation [Presentation]
-    cli[CLI<br/>brieflet init / pr]
-    views[Views<br/>Markdown templates]
-  end
+How the code is layered (dependencies point down only):
 
-  subgraph application [Application]
-    gen[GenerateBrief<br/>use case]
-    pr[UpdatePrDocs<br/>use case]
-    cost[Cost check<br/>money rule]
-    checks[Answer checks<br/>paths, secrets]
-  end
-
-  subgraph domain [Domain]
-    model[Components, decisions,<br/>learned facts]
-  end
-
-  subgraph infrastructure [Infrastructure]
-    git[Git snapshot<br/>+ submodules]
-    scan[Scanners<br/>.NET Aspire, any language]
-    llm[Model gateway]
-    disk[Folder / git worktree]
-  end
-
-  repo[(Your repo)]
-  ollama[(Local model<br/>Ollama)]
-  plugins[(Plugin backends<br/>entry points)]
-
-  cli --> cost
-  cli --> gen
-  cli --> pr
-  gen --> scan --> git --> repo
-  gen --> llm --> ollama
-  llm -.optional.-> plugins
-  gen --> checks
-  gen --> model
-  pr --> disk
-  cli --> views
-  views --> disk --> repo
+```mermaid
+flowchart TB
+  P[Presentation<br/>CLI, Markdown views] --> A[Application<br/>use cases, cost check, answer checks]
+  I[Infrastructure<br/>git, scanners, model gateway, files] --> A
+  A --> D[Domain<br/>components, decisions, learned facts]
 ```
 
 | Part | Job |
@@ -79,8 +57,7 @@ flowchart LR
 | Views (`presentation/views`) | The only place that knows what the generated Markdown looks like |
 | Benchmark (`bench/`) | Separate app, same layers: runs questions with and without the docs and reports tokens, time, cost and quality |
 
-**Layers.** Dependencies point inward only: presentation and infrastructure → application → domain. The domain does
-no IO. A test (`tests/test_architecture.py`) fails the build if any file breaks this rule. Only `bootstrap.py` wires
+**Layers.** Dependencies point inward only, as in the second diagram. The domain does no IO. A test (`tests/test_architecture.py`) fails the build if any file breaks this rule. Only `bootstrap.py` wires
 concrete classes together.
 
 **Extending.** Other model backends and benchmark readers plug in as separate Python packages through entry points
