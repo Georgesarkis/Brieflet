@@ -36,16 +36,16 @@ rule on every test run, the same way NetArchTest does it in .NET.
 ```
 brieflet/
   domain/            components.py (Component, Link, ComponentGraph) · decisions.py (DecisionCandidate,
-                     DecisionRecord) · learned.py (LearnedFact + pruning rules) · model_text.py (secret filter, plain text)
+                     DecisionRecord) · learned.py (LearnedFact + pruning rules) · handover.py (HandoverFacts, HandoverDraft) · model_text.py (secret filter, plain text)
   application/       ports.py · generate_brief.py (the use case) · pr_docs.py (PR bot) · cost_check.py (money rule) ·
                      prompts.py · model_answers.py (checks model JSON)
   infrastructure/    git_snapshot.py · git_worktree.py (PR bot commits) · folder.py · llm/ (gateway, backends, json_reply) · scanners.py (chains) ·
                      dotnet/ (aspire_scanner.py, apphost_statements.py, decision_scanner.py) ·
                      generic/ (any language: projects.py (Project + folder rules), manifests.py (find + read),
                      manifest_readers.py (one reader per manifest type), compose.py, tech.py, workspace_scanner.py,
-                     grouping.py, decision_scanner.py)
+                     grouping.py, decision_scanner.py, handover_scanner.py (run/CI/owners/licenses facts))
   presentation/      cli.py · brief_controller.py · brief_presenter.py ·
-                     views/ (ai_context_md, components_md, decisions_md, learned_md, claude_md, agents_md, footer)
+                     views/ (ai_context_md, components_md, decisions_md, handover_md, learned_md, claude_md, agents_md, footer)
   bootstrap.py       composition root
 ```
 

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 
-SECRET_RE = re.compile(r"(passw|passphrase|api[_-]?key\s*[:=]|token\s*[:=]|secret\s*[:=]|BEGIN [A-Z ]*PRIVATE|"
+# "password manager" is a product word, not a secret: only an assignment like `password: x` counts.
+SECRET_RE = re.compile(r"(passw(or)?d\s*[:=]|passphrase\s*[:=]|api[_-]?key\s*[:=]|token\s*[:=]|secret\s*[:=]|BEGIN [A-Z ]*PRIVATE|"
                        r"sk-ant-|sk-[A-Za-z0-9]{16}|ghp_[A-Za-z0-9]{10})", re.I)
 
 

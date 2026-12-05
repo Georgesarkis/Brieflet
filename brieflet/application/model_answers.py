@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from ..domain.components import ComponentGraph
 from ..domain.decisions import CONFIDENCE_LEVELS, DecisionCandidate, DecisionRecord
+from ..domain.handover import HandoverDraft
 from ..domain.model_text import box_label, looks_secret, plain, slug
 
 MAX_WHERE, MAX_TALK = 12, 8
@@ -53,3 +54,20 @@ def decision_from(answer: dict | None, c: DecisionCandidate, number: str) -> tup
     conf = answer.get("confidence") if answer.get("confidence") in CONFIDENCE_LEVELS else "low"
     return DecisionRecord(number, title, slug(title), c.type, conf, body["context"], body["decision"],
                           body["consequences"], c), None
+
+
+def handover_from(answer: dict | None, notes: list[str]) -> HandoverDraft:
+    """Lists of plain lines; secret-looking lines dropped. A missing answer gives an empty draft (the view fills defaults)."""
+    d = answer if isinstance(answer, dict) else {}
+    if not d:
+        notes.append("HANDOVER.md written without model prose (bad or no model answer)")
+
+    def lines(key: str, n: int) -> list[str]:
+        raw = [plain(x, 450) for x in (d.get(key) or []) if isinstance(x, str) and x.strip()]
+        bad = [x for x in raw if looks_secret(x)]
+        if bad:
+            notes.append(f"HANDOVER.md: {len(bad)} secret-looking line(s) dropped from {key}")
+        return [x for x in raw if not looks_secret(x)][:n]
+    summary = plain(d.get("summary"), 900)
+    return HandoverDraft("" if looks_secret(summary) else summary, lines("risks", 8),
+                         lines("ask_outgoing_team", 8), lines("first_week", 7))

@@ -10,10 +10,12 @@ from dataclasses import dataclass
 from ..domain import learned
 from ..domain.components import ComponentGraph
 from ..domain.decisions import MAX_RECORDS, DecisionCandidate, DecisionRecord
+from ..domain.handover import Handover, HandoverFacts
 from ..domain.learned import LearnedFact
 from . import prompts as P
-from .model_answers import ContextDraft, context_from, decision_from, labels_from
-from .ports import SMALL, WRITE, ComponentScanner, DecisionScanner, Folder, LanguageModel, ModelError, RepoSnapshot
+from .model_answers import ContextDraft, context_from, decision_from, handover_from, labels_from
+from .ports import (SMALL, WRITE, ComponentScanner, DecisionScanner, Folder, HandoverScanner, LanguageModel, ModelError,
+                    RepoSnapshot)
 
 
 class NoComponentsFound(Exception):
@@ -25,6 +27,7 @@ class BriefPlan:
     graph: ComponentGraph
     candidates: list[DecisionCandidate]
     calls: list[tuple[str, int, int]]          # (role, prompt chars, max output tokens), for the cost estimate
+    handover: HandoverFacts | None = None      # None = no HANDOVER.md for this run
 
 
 @dataclass
@@ -37,12 +40,14 @@ class Brief:
     write_claude_md: bool
     write_agents_md: bool         # same pointer for Codex, Cursor, Copilot (only if the repo has none)
     notes: list[str]
+    handover: Handover | None = None
 
 
 class GenerateBrief:
     def __init__(self, snapshot: RepoSnapshot, components: ComponentScanner, decisions: DecisionScanner,
-                 model: LanguageModel, repo: Folder, writes_into_repo: bool, log: Callable[[str], None] = print):
-        self.snapshot, self.components, self.decisions = snapshot, components, decisions
+                 model: LanguageModel, repo: Folder, writes_into_repo: bool, log: Callable[[str], None] = print,
+                 handover: HandoverScanner | None = None):
+        self.snapshot, self.components, self.decisions, self.handover = snapshot, components, decisions, handover
         self.model, self.repo, self.writes_into_repo, self.log = model, repo, writes_into_repo, log
         self.notes: list[str] = []
         self.calls_ok = self.calls_failed = 0
@@ -57,7 +62,10 @@ class GenerateBrief:
         calls = [(SMALL, len(P.label_prompt(graph)) + len(P.LABEL_SYSTEM), P.MAX_OUT["labels"]),
                  (WRITE, len(P.context_prompt(graph, {}, self.snapshot.files)) + len(P.CONTEXT_SYSTEM), P.MAX_OUT["context"])]
         calls += [(WRITE, len(P.decision_prompt(c)) + len(P.DECISION_SYSTEM), P.MAX_OUT["decision"]) for c in cands]
-        return BriefPlan(graph, cands, calls)
+        facts = self.handover.scan(self.snapshot) if self.handover else None
+        if facts is not None:
+            calls.append((WRITE, P.MAX_HANDOVER_PROMPT + len(P.HANDOVER_SYSTEM), P.MAX_OUT["handover"]))
+        return BriefPlan(graph, cands, calls, facts)
 
     def run(self, plan: BriefPlan) -> Brief:
         graph = plan.graph
@@ -69,10 +77,12 @@ class GenerateBrief:
         self._stop_if_model_never_answered()
         self.log(f"{len(plan.candidates)} decision records ({self.model.write}) …")
         records = self._decision_records(plan.candidates)
+        handover = self._handover(plan, labels, records)
         facts = self._learned_facts()
         write_claude = not self.writes_into_repo or not self.repo.exists("CLAUDE.md")
         write_agents = not self.writes_into_repo or not self.repo.exists("AGENTS.md")
-        return Brief(graph, labels, context, records, facts, write_claude, write_agents, [*graph.notes, *self.notes])
+        return Brief(graph, labels, context, records, facts, write_claude, write_agents, [*graph.notes, *self.notes],
+                     handover)
 
     # ---------------------------------------------------------------- steps
     def _ask(self, role: str, system: str, prompt: str, max_out: int) -> dict | None:
@@ -105,6 +115,14 @@ class GenerateBrief:
                 continue
             out.append(rec)
         return out
+
+    def _handover(self, plan: BriefPlan, labels: dict[str, str], records: list[DecisionRecord]) -> Handover | None:
+        if plan.handover is None:
+            return None
+        self.log(f"HANDOVER ({self.model.write}) …")
+        prompt = P.handover_prompt(plan.handover, plan.graph, labels, records)
+        answer = self._ask(WRITE, P.HANDOVER_SYSTEM, prompt, P.MAX_OUT["handover"])
+        return Handover(plan.handover, handover_from(answer, self.notes))
 
     def _learned_facts(self) -> list[LearnedFact]:
         """Keep what assistants added to LEARNED.md, drop lines whose files are gone."""
