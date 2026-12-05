@@ -122,6 +122,7 @@ Commit the new files and your assistant reads them from now on.
 | `AI_CONTEXT.md` | The brief: parts, how they talk, where to look |
 | `docs/architecture/components.md` | Component diagram (Mermaid), built from the code |
 | `docs/decisions/` + `DECISIONS.md` | Short decision records (framework, database, messaging, CI, …) |
+| `HANDOVER.md` | For a team taking over: toolchain, run commands, CI workflows and the secret names they need, code owners, decisions, licenses, risks, what to ask the outgoing team, first week (`--no-handover` skips it) |
 | `LEARNED.md` | Facts your assistant adds while it works (see below) |
 | `CLAUDE.md` | A pointer to the files above, so Claude Code reads them first |
 | `AGENTS.md` | The same pointer for Codex, Cursor, GitHub Copilot and other agents that read `AGENTS.md` |

@@ -19,7 +19,8 @@ reads a page instead of digging through the code for every question.
   still point at real files.
 
 What it writes into the repo: `AI_CONTEXT.md` (the brief), `docs/architecture/components.md` (Mermaid diagram),
-`docs/decisions/` + `DECISIONS.md` (decision records), `LEARNED.md`, and `CLAUDE.md` / `AGENTS.md` pointers (only if
+`docs/decisions/` + `DECISIONS.md` (decision records), `HANDOVER.md` (run, CI, owners, decisions, risks for a team
+taking over; plugins can add sections through the `brieflet.handover_sections` entry point), `LEARNED.md`, and `CLAUDE.md` / `AGENTS.md` pointers (only if
 the repo has none).
 
 ## Components
@@ -32,7 +33,7 @@ flowchart LR
   scan --> cost{2 Cost check<br/>local = $0}
   cost --> llm[3 Local model writes<br/>names, brief, records]
   llm --> check[4 Check answers<br/>drop wrong paths, secrets]
-  check --> out[5 Brief files<br/>AI_CONTEXT.md, diagram,<br/>decisions, LEARNED.md]
+  check --> out[5 Brief files<br/>AI_CONTEXT.md, diagram,<br/>decisions, HANDOVER.md, LEARNED.md]
   out -->|committed, refreshed on every PR| repo
   agent([Any AI agent]) -->|reads first| out
 ```

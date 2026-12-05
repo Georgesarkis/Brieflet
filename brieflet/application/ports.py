@@ -8,6 +8,7 @@ from typing import Protocol
 
 from ..domain.components import ComponentGraph
 from ..domain.decisions import DecisionCandidate
+from ..domain.handover import HandoverFacts
 
 SMALL, WRITE = "small", "write"   # model roles: cheap labels vs. prose
 
@@ -37,6 +38,10 @@ class ComponentScanner(Protocol):
 
 class DecisionScanner(Protocol):
     def scan(self, snapshot: RepoSnapshot, graph: ComponentGraph) -> list[DecisionCandidate]: ...
+
+
+class HandoverScanner(Protocol):
+    def scan(self, snapshot: RepoSnapshot) -> HandoverFacts: ...
 
 
 class Folder(Protocol):
