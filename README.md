@@ -212,7 +212,8 @@ Spec and fairness rules: [`bench/SPEC.md`](bench/SPEC.md).
 ## Code layout
 
 Clean Architecture: `domain` → `application` → `infrastructure` / `presentation`, the same in the engine and the
-benchmark, checked by a test. Map and where new code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
+benchmark, checked by a test. One-page overview with a component diagram: [docs/SYSTEM.md](docs/SYSTEM.md).
+Map and where new code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Tests: `pip install pytest` then `python -m pytest`.
 
